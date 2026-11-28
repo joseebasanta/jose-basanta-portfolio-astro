@@ -45,6 +45,7 @@ import kamigotchiZones from '@/assets/kamigotchi/05-new-zones.png';
 import kamigotchiZoneVariants from '@/assets/kamigotchi/06-zone-variants.png';
 import kamigotchiStickers from '@/assets/kamigotchi/07-stickers.png';
 import { DialogCardDeckCarousel } from '@/components/ui/card-deck-carousel';
+import AboutDialog from '@/components/portfolio/AboutDialog.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import '@phosphor-icons/web/regular';
 import '@/styles/portfolio.css';
@@ -674,25 +675,7 @@ const decks = await Promise.all(
       </div>
     </dialog>
   ))}
-  <dialog class="studio-dialog small-dialog" id="about-dialog" aria-labelledby="about-title">
-    <button class="close-button" data-close aria-label="Close about">
-      <i class="ph ph-x" aria-hidden="true"></i>
-    </button>
-    <div class="dialog-content">
-      <span class="eyebrow">A little introduction</span>
-      <h2 id="about-title">Hi, I'm Jose.</h2>
-      <p>
-        I'm a product designer. This is my corner of the internet for sharing the things I design,
-        build, and explore.
-      </p>
-      <p>
-        A mix of product concepts, visual experiments, and small ideas that turn into something.
-      </p>
-      <button class="primary-button" data-close>
-        Explore the work <i class="ph ph-arrow-right" aria-hidden="true"></i>
-      </button>
-    </div>
-  </dialog>
+  <AboutDialog portrait={profilePhoto} />
 </BaseLayout>
 <script>
   import { trackPortfolioEvent } from '@/analytics/mixpanel';
@@ -791,13 +774,13 @@ const decks = await Promise.all(
     if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
     document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((item) => item.close());
     dialog.removeAttribute('data-closing');
-    if (trigger && dialog.classList.contains('visual-project-dialog')) {
+    if (trigger) {
       dialogTriggers.set(dialog, trigger);
     }
     dialog.showModal();
     syncProjectPreviews();
     document.documentElement.classList.add('dialog-open');
-    const scrollArea = dialog.querySelector('.visual-project-scroll');
+    const scrollArea = dialog.querySelector('.visual-project-scroll, [data-dialog-scroll]');
     if (scrollArea) scrollArea.scrollTop = 0;
 
     const panel = dialog.querySelector<HTMLElement>('.visual-project-panel');
@@ -845,7 +828,7 @@ const decks = await Promise.all(
     );
   };
   document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((button) => {
-    button.addEventListener('click', () => openDialog(button.dataset.open!));
+    button.addEventListener('click', () => openDialog(button.dataset.open!, button));
   });
   document.querySelectorAll<HTMLButtonElement>('[data-project]').forEach((button) => {
     button.addEventListener('click', () => {

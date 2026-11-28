@@ -1,0 +1,375 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  portrait?: ImageMetadata;
+}
+
+const { portrait } = Astro.props;
+
+// Draft principles based on the existing portfolio introduction, pending Jose's review.
+const principles = [
+  {
+    title: 'Make it easy to use.',
+    description:
+      'I care about how things work and how easily people can use them. A clear flow and a thoughtful interaction matter as much as the finished screen.',
+  },
+  {
+    title: 'Care about the details.',
+    description:
+      'My background in graphic design shapes how I think about typography, composition, and the small visual decisions that bring an interface together.',
+  },
+  {
+    title: 'Bring design and code together.',
+    description:
+      'With a background in engineering, I enjoy working across design and code, exploring how an idea looks, feels, and behaves as it becomes something people can use.',
+  },
+  {
+    title: 'Keep exploring.',
+    description:
+      'Product concepts, visual experiments, and small ideas all have a place in my practice. This portfolio is a space to share the things I design, build, and explore.',
+  },
+];
+---
+
+<dialog class="studio-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
+  <button type="button" class="close-button" data-close aria-label="Close about" autofocus>
+    <i class="ph ph-x" aria-hidden="true"></i>
+  </button>
+  <div class="about-scroll" data-dialog-scroll>
+    <div class="about-content">
+      <section class="about-intro" aria-labelledby="about-title">
+        <div class="about-bio">
+          <span class="eyebrow">About me</span>
+          <h2 id="about-title">Hi, I'm Jose.</h2>
+          <p class="about-lead">A product designer working across design and code.</p>
+          <p>
+            With a background in engineering and graphic design, I care about how things look, how
+            they work, and how easily people can use them.
+          </p>
+          <p>
+            This is my corner of the internet for sharing the things I design, build, and explore. A
+            mix of product concepts, visual experiments, and small ideas that turn into something.
+          </p>
+        </div>
+        {portrait && (
+          <figure class="about-photo">
+            <Image
+              src={portrait}
+              alt="Jose Basanta"
+              widths={[320, 640, 960]}
+              sizes="(max-width: 680px) 80vw, 320px"
+              width={640}
+              height={800}
+              fit="cover"
+            />
+          </figure>
+        )}
+      </section>
+
+      <section class="about-section" aria-labelledby="about-experience-title">
+        <h3 id="about-experience-title">Work experience</h3>
+        <div class="about-experience-placeholder">
+          <span class="about-placeholder-icon" aria-hidden="true">
+            <i class="ph ph-briefcase"></i>
+          </span>
+          <div>
+            <h4>Work history coming soon</h4>
+            <p>Companies, roles, and dates will be added here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-philosophy-title">
+        <h3 id="about-philosophy-title">My work philosophy</h3>
+        <p class="about-section-intro">
+          Thoughtful visuals, clear interactions, and a curiosity for how things work.
+        </p>
+        <div class="about-principles">
+          {principles.map(({ title, description }) => (
+            <details class="about-principle">
+              <summary>
+                <span>{title}</span>
+                <i class="ph ph-plus" aria-hidden="true"></i>
+              </summary>
+              <p>{description}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-gallery-title">
+        <h3 id="about-gallery-title">Beyond the screen</h3>
+        <p class="about-section-intro">Personal photos coming soon.</p>
+        <div class="about-photo-grid" aria-label="Personal photo placeholders">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div class="about-photo-placeholder">
+              <i class="ph ph-image" aria-hidden="true"></i>
+              <span class="sr-only">Personal photo {index + 1} to be added</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <div class="about-footer">
+        <button type="button" class="primary-button" data-close>
+          Explore the work <i class="ph ph-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .about-dialog {
+    width: min(1050px, calc(100% - 48px));
+    max-width: 1050px;
+    max-height: 90dvh;
+    overflow: hidden;
+  }
+
+  .about-dialog > .close-button {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .about-scroll {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-top: 72px;
+  }
+
+  .about-content {
+    padding: 72px 56px 40px;
+  }
+
+  .about-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    align-items: start;
+    gap: 48px;
+  }
+
+  .about-bio h2 {
+    margin: 14px 0 24px;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .about-bio p,
+  .about-section p {
+    color: var(--color-muted-foreground);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .about-bio p + p {
+    margin-top: 18px;
+  }
+
+  .about-bio .about-lead {
+    color: var(--color-foreground);
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .about-photo {
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface-strong);
+  }
+
+  .about-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about-section {
+    margin-top: 56px;
+    padding-top: 36px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-section h3 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  .about-section-intro {
+    margin-top: 12px;
+    max-width: 58ch;
+  }
+
+  .about-experience-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--color-surface-strong);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .about-placeholder-icon {
+    flex: 0 0 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-muted-foreground);
+    font-size: 1.25rem;
+  }
+
+  .about-experience-placeholder h4 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .about-experience-placeholder p {
+    font-size: 0.875rem;
+  }
+
+  .about-principles {
+    margin-top: 24px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .about-principle {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-principle summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 68px;
+    padding: 18px 4px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .about-principle summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .about-principle summary:hover {
+    color: var(--color-gray-0);
+  }
+
+  .about-principle summary i {
+    flex-shrink: 0;
+    color: var(--color-muted-foreground);
+  }
+
+  .about-principle[open] summary i {
+    transform: rotate(45deg);
+  }
+
+  .about-principle p {
+    max-width: 65ch;
+    padding: 0 36px 24px 4px;
+  }
+
+  .about-photo-grid {
+    columns: 2;
+    column-gap: 16px;
+    margin-top: 24px;
+  }
+
+  .about-photo-placeholder {
+    display: grid;
+    place-items: center;
+    break-inside: avoid;
+    margin-bottom: 16px;
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface-strong);
+    border: 1px dashed var(--color-gray-600);
+    border-radius: 12px;
+    color: var(--color-muted-foreground);
+    font-size: 1.75rem;
+  }
+
+  .about-photo-placeholder:nth-child(2),
+  .about-photo-placeholder:nth-child(3) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .about-footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-footer .primary-button {
+    margin-top: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .about-dialog[open] {
+      animation: about-enter 200ms ease-out;
+    }
+
+    @keyframes about-enter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  @media (max-width: 680px) {
+    .about-dialog {
+      width: calc(100% - 24px);
+      border-radius: 18px;
+    }
+
+    .about-content {
+      padding: 72px 24px 32px;
+    }
+
+    .about-intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    .about-photo {
+      max-width: 320px;
+    }
+
+    .about-section {
+      margin-top: 40px;
+      padding-top: 28px;
+    }
+
+    .about-experience-placeholder {
+      padding: 18px;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .about-photo-grid {
+      columns: 1;
+    }
+  }
+</style>
