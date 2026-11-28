@@ -8,27 +8,26 @@ interface Props {
 
 const { portrait } = Astro.props;
 
-// Draft principles based on the existing portfolio introduction, pending Jose's review.
 const principles = [
   {
-    title: 'Make it easy to use.',
+    title: 'Grit & Drive.',
     description:
-      'I care about how things work and how easily people can use them. A clear flow and a thoughtful interaction matter as much as the finished screen.',
+      'Great design requires persistence, embracing challenges, navigating ambiguity, and pushing through complexity to create meaningful solutions.',
   },
   {
-    title: 'Care about the details.',
+    title: 'Growth mindset',
     description:
-      'My background in graphic design shapes how I think about typography, composition, and the small visual decisions that bring an interface together.',
+      'Growth mindset requires challenging assumptions and staying open to new perspectives to refine both craft thinking.',
   },
   {
-    title: 'Bring design and code together.',
+    title: 'Adapt & Evolve.',
     description:
-      'With a background in engineering, I enjoy working across design and code, exploring how an idea looks, feels, and behaves as it becomes something people can use.',
+      'Technology and design are constantly changing. It’s important to remain adaptable, learning and iterating with a pulse on the future.',
   },
   {
-    title: 'Keep exploring.',
+    title: 'Play with Purpose.',
     description:
-      'Product concepts, visual experiments, and small ideas all have a place in my practice. This portfolio is a space to share the things I design, build, and explore.',
+      'Design should be both impactful and enjoyable. I approach my work with curiosity, creativity, and a sense of play.',
   },
 ];
 ---
@@ -51,6 +50,10 @@ const principles = [
           <p>
             This is my corner of the internet for sharing the things I design, build, and explore. A
             mix of product concepts, visual experiments, and small ideas that turn into something.
+          </p>
+          <p>
+            Interests include the future of money, AI, and behavioral psychology around complexity
+            inspired by arts.
           </p>
         </div>
         {portrait && (
@@ -82,10 +85,12 @@ const principles = [
       </section>
 
       <section class="about-section" aria-labelledby="about-philosophy-title">
-        <h3 id="about-philosophy-title">My work philosophy</h3>
-        <p class="about-section-intro">
-          Thoughtful visuals, clear interactions, and a curiosity for how things work.
+        <p class="about-philosophy-intro">
+          Good product design feels inevitable. Figuring out how to make something great —
+          understanding the problem deeply enough, caring about the person on the other end enough —
+          that's where the fun lives. That's the work I'm here for.
         </p>
+        <h3 id="about-philosophy-title">My work philosophy</h3>
         <div class="about-principles">
           {principles.map(({ title, description }) => (
             <details class="about-principle">
@@ -209,6 +214,15 @@ const principles = [
   .about-section-intro {
     margin-top: 12px;
     max-width: 58ch;
+  }
+
+  .about-section .about-philosophy-intro {
+    margin-bottom: 36px;
+    color: var(--color-foreground);
+    font-size: clamp(1.125rem, 2.3vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
   }
 
   .about-experience-placeholder {
