@@ -10,95 +10,28 @@ const { portrait } = Astro.props;
 
 const workExperience = [
   {
+    company: 'Asilo Digital',
+    role: 'Product Designer',
+    period: 'Jul 2026 – Present',
+    employment: 'Part-time',
+    logo: 'https://media.licdn.com/dms/image/v2/C560BAQF0Hiayn3ffLA/company-logo_200_200/company-logo_200_200/0/1674060888874/asilodigital_logo?e=2147483647&t=klh7TfE6aD_BbJOyutBMLt_9rkevTjvAp7hMOJnzKbM&v=beta',
+    url: 'https://www.linkedin.com/company/asilodigital/',
+  },
+  {
     company: 'Invisible Garden Foundation',
     role: 'Web Designer, Event Producer',
     period: 'Jun 2025 – Dec 2025',
     employment: 'Seasonal',
-    location: 'Chiang Mai, Thailand · Hybrid',
-    logo: 'invisible-garden.webp',
-    description: [
-      'Invisible Garden brought its cryptography-focused residency to Argentina, I took on the full visual identity from the ground up, brand system, posters, signage, stage visuals, livestream overlays, and the event website itself.',
-      'Beyond the design work, I ran point on-site: coordinating printing, layouts, and last-minute fixes as the program unfolded live. Across three weeks, held together an ecosystem of 80+ builders, 30+ mentors, and 300+ attendees.',
-    ],
-  },
-  {
-    company: 'Kamigotchi',
-    role: 'Graphic Designer',
-    period: 'Jun 2025 – Dec 2025',
-    employment: 'Full-time',
-    location: 'Remote',
-    logo: 'kamigotchi.webp',
-    description: [
-      'At Kamigotchi, I led the development of all visual assets supporting the brand across marketing, community, and events. I designed marketing, motion, and promotional pieces for game launches and ongoing campaigns, directly supporting user acquisition. I also extended the brand beyond digital, producing event graphics, merchandise for IRL activations.',
-    ],
-  },
-  {
-    company: 'ETH Volcano',
-    role: 'Graphic Designer',
-    period: 'Jan 2022 – Feb 2025',
-    employment: 'Full-time',
-    location: 'El Salvador · Hybrid',
-    logo: 'eth-volcano.webp',
-    description: [
-      'I designed the complete visual system for ETH Salvador 2024. Signage, stage visuals, social media graphics, and livestream overlays, all built to work across both IRL and digital formats. Visual consistency was key to the event’s brand perception, which drew 300+ in-person attendees and surpassed 1,000 livestream views.',
-    ],
-  },
-  {
-    company: '2077 Collective',
-    role: 'Graphic Designer',
-    period: 'Aug 2024 – Nov 2024',
-    employment: 'Full-time',
-    location: 'New York, United States · Remote',
-    logo: '2077-collective.webp',
-    description: [
-      "Dense blockchain research doesn't spread on its own. So I built the visual layer that made it move: article covers, infographics, and social graphics that turned technical, research-heavy content into something clear and easy to share. That consistent framing across editorial pieces helped articles land 10K–50K impressions on X (Twitter).",
-    ],
+    logo: '/images/experience/invisible-garden.webp',
+    url: 'https://invisible.garden/',
   },
   {
     company: 'API3',
     role: 'Product Designer',
     period: 'Jan 2021 – Mar 2024',
     employment: 'Full-time',
-    location: 'United States · Remote',
-    logo: 'api3.webp',
-    description: [
-      'Led the UI/UX design of an on-chain raffle platform for API3, turning complex blockchain interactions into an accessible, intuitive experience. Alongside that, I developed visual campaigns and marketing assets for their products, designing for a developer-focused audience to grow the community around decentralized oracle technology. I partnered closely with marketing and ecosystem teams to keep everything aligned with product goals.',
-    ],
-  },
-  {
-    company: 'ETHBarcelona',
-    role: 'Graphic Designer, Event Producer',
-    period: 'Mar 2023 – Jul 2023',
-    employment: 'Part-time',
-    location: 'Barcelona, Catalonia, Spain · Remote',
-    logo: 'ethbarcelona.webp',
-    description: [
-      'I designed the social media graphics, speaker announcements, community updates, and real-time content. All while operating in a fast-paced live environment under tight deadlines. Staying aligned with the event’s brand system while adapting assets dynamically throughout the lifecycle, I helped support a conference that reached 1M+ online impressions and welcomed 1,300+ in-person attendees.',
-    ],
-  },
-  {
-    company: 'DoinGud',
-    role: 'Graphic Designer',
-    period: 'Jan 2021 – Jan 2022',
-    employment: 'Full-time',
-    location: 'Barcelona, Catalonia, Spain · Remote',
-    logo: 'doingud.webp',
-    description: [
-      "Rebrands are a balancing act between honoring what exists and building what's next and I got to live that firsthand during the transition from FightPandemics to DoingGud.",
-      'I designed assets for launch campaigns, social media, and promotional materials, all aligned to the new identity, and collaborated with the design team to implement the updated visual system across multiple channels. Working through a live brand evolution in a growing startup sharpened how I balance continuity with change.',
-    ],
-  },
-  {
-    company: 'Alien Worlds',
-    role: 'Graphic Designer & CM',
-    period: 'Jan 2020 – Jan 2022',
-    employment: 'Full-time',
-    location: 'Switzerland · Remote',
-    logo: 'alien-worlds.webp',
-    description: [
-      'I owned the visual content for the Spanish-speaking community, designing infographics, banners, and social media assets to support events and ecosystem initiatives while coordinating with marketing teams to keep everything consistent across channels.',
-      'Beyond that, I guided community members through the creation and visual presentation of their first NFT collections, blending design, communication, and cultural understanding to help drive early-stage community growth.',
-    ],
+    logo: '/images/experience/api3.webp',
+    url: 'https://www.linkedin.com/company/api3',
   },
 ];
 
@@ -171,35 +104,31 @@ const principles = [
       <section class="about-section" aria-labelledby="about-experience-title">
         <h3 id="about-experience-title">Work experience</h3>
         <div class="about-experience-list">
-          {workExperience.map(
-            ({ company, role, period, employment, location, logo, description }) => (
-              <details class="about-experience">
-                <summary>
-                  <img
-                    src={`/images/experience/${logo}`}
-                    alt=""
-                    width="44"
-                    height="44"
-                    loading="lazy"
-                  />
-                  <span class="about-experience-company">
-                    <strong>{company}</strong>
-                    <span class="about-experience-role">{role}</span>
-                  </span>
-                  <span class="about-experience-period">{period}</span>
-                  <i class="ph ph-plus" aria-hidden="true"></i>
-                </summary>
-                <div class="about-experience-description">
-                  <p class="about-experience-meta">
-                    {employment} · {location}
-                  </p>
-                  {description.map((paragraph) => (
-                    <p>{paragraph}</p>
-                  ))}
-                </div>
-              </details>
-            ),
-          )}
+          {workExperience.map(({ company, role, period, employment, logo, url }) => (
+            <a class="about-experience" href={url} target="_blank" rel="noopener noreferrer">
+              <span class="about-experience-logo" aria-hidden="true">
+                <span>{company.charAt(0)}</span>
+                <img
+                  src={logo}
+                  alt=""
+                  width="44"
+                  height="44"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  data-experience-logo
+                />
+              </span>
+              <span class="about-experience-company">
+                <strong>{company}</strong>
+                <span class="about-experience-role">
+                  {role} · {employment}
+                </span>
+              </span>
+              <span class="about-experience-period">{period}</span>
+              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
         </div>
       </section>
 
@@ -243,6 +172,16 @@ const principles = [
     </div>
   </div>
 </dialog>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('[data-experience-logo]').forEach((logo) => {
+    const showInitial = () => {
+      logo.hidden = true;
+    };
+    logo.addEventListener('error', showInitial);
+    if (logo.complete && logo.naturalWidth === 0) showInitial();
+  });
+</script>
 
 <style>
   .about-dialog {
@@ -350,35 +289,50 @@ const principles = [
     border-top: 1px solid var(--color-border);
   }
 
-  .about-experience summary {
+  .about-experience {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) auto 16px;
     align-items: center;
     gap: 6px 16px;
     min-height: 96px;
     padding: 20px 24px;
-    list-style: none;
-    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
   }
 
-  .about-experience summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .about-experience summary:hover {
+  .about-experience:hover {
     background: var(--color-surface-hover);
   }
 
-  .about-experience summary:focus-visible {
+  .about-experience:focus-visible {
     outline-offset: -4px;
   }
 
-  .about-experience summary img {
+  .about-experience-logo {
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
-    object-fit: contain;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: 8px;
+    color: var(--color-gray-975);
+    background: var(--color-gray-0);
+    font-weight: 500;
+  }
+
+  .about-experience-logo > * {
+    grid-area: 1 / 1;
+  }
+
+  .about-experience-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .about-experience-logo img[hidden] {
+    display: none;
   }
 
   .about-experience-company {
@@ -400,24 +354,8 @@ const principles = [
     line-height: 1.5;
   }
 
-  .about-experience summary i {
+  .about-experience i {
     color: var(--color-muted-foreground);
-  }
-
-  .about-experience[open] summary i {
-    transform: rotate(45deg);
-  }
-
-  .about-experience-description {
-    padding: 0 56px 24px 84px;
-  }
-
-  .about-experience-description p + p {
-    margin-top: 16px;
-  }
-
-  .about-experience-description .about-experience-meta {
-    font-size: 0.875rem;
   }
 
   .about-principles {
@@ -538,13 +476,13 @@ const principles = [
       padding-top: 28px;
     }
 
-    .about-experience summary {
+    .about-experience {
       grid-template-columns: 40px minmax(0, 1fr) 16px;
       padding: 20px;
       column-gap: 12px;
     }
 
-    .about-experience summary img {
+    .about-experience-logo {
       grid-row: 1 / span 2;
       width: 40px;
       height: 40px;
@@ -560,13 +498,9 @@ const principles = [
       grid-row: 2;
     }
 
-    .about-experience summary i {
+    .about-experience i {
       grid-column: 3;
       grid-row: 1 / span 2;
-    }
-
-    .about-experience-description {
-      padding: 0 20px 24px;
     }
   }
 
