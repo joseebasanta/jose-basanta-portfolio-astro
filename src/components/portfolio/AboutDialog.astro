@@ -14,7 +14,6 @@ const workExperience = [
     role: 'Product Designer',
     period: 'Jul 2026 – Present',
     yearRange: '2026 - PRESENT',
-    employment: 'Part-time',
     logo: 'https://media.licdn.com/dms/image/v2/C560BAQF0Hiayn3ffLA/company-logo_200_200/company-logo_200_200/0/1674060888874/asilodigital_logo?e=2147483647&t=klh7TfE6aD_BbJOyutBMLt_9rkevTjvAp7hMOJnzKbM&v=beta',
     url: 'https://www.linkedin.com/company/asilodigital/',
   },
@@ -23,7 +22,6 @@ const workExperience = [
     role: 'Web Designer, Event Producer',
     period: 'Jun 2025 – Dec 2025',
     yearRange: '2025',
-    employment: 'Seasonal',
     logo: '/images/experience/invisible-garden.webp',
     url: 'https://invisible.garden/',
   },
@@ -32,7 +30,6 @@ const workExperience = [
     role: 'Graphic Designer',
     period: 'Aug 2024 – Nov 2024',
     yearRange: '2024',
-    employment: 'Full-time',
     logo: '/images/experience/2077-collective.webp',
     url: 'https://www.linkedin.com/company/2077collective/',
   },
@@ -41,7 +38,6 @@ const workExperience = [
     role: 'Product Designer',
     period: 'Jan 2021 – Mar 2024',
     yearRange: '2021 - 2024',
-    employment: 'Full-time',
     logo: '/images/experience/api3.webp',
     url: 'https://www.linkedin.com/company/api3',
   },
@@ -116,7 +112,7 @@ const principles = [
       <section class="about-section" aria-labelledby="about-experience-title">
         <h3 id="about-experience-title">Work experience</h3>
         <div class="about-experience-list">
-          {workExperience.map(({ company, role, period, yearRange, employment, logo, url }) => (
+          {workExperience.map(({ company, role, period, yearRange, logo, url }) => (
             <a class="about-experience" href={url} target="_blank" rel="noopener noreferrer">
               <span class="about-experience-logo" aria-hidden="true">
                 <span>{company.charAt(0)}</span>
@@ -132,7 +128,6 @@ const principles = [
               </span>
               <span class="about-experience-company">
                 <strong>{company}</strong>
-                <span class="about-experience-employment">{employment}</span>
               </span>
               <span class="about-experience-position">
                 <span class="about-experience-role">{role}</span>
@@ -140,7 +135,7 @@ const principles = [
                   {yearRange}
                 </span>
               </span>
-              <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+              <i class="ph ph-arrow-up-right about-experience-link-icon" aria-hidden="true"></i>
               <span class="sr-only"> (opens in a new tab)</span>
             </a>
           ))}
@@ -184,6 +179,64 @@ const principles = [
 </dialog>
 
 <script>
+  import { hover } from 'motion';
+  import { animate } from 'motion/mini';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const aboutDialog = document.querySelector<HTMLDialogElement>('#about-dialog');
+
+  document.querySelectorAll<HTMLAnchorElement>('.about-experience').forEach((row) => {
+    const icon = row.querySelector<HTMLElement>('.about-experience-link-icon');
+    if (!icon) return;
+
+    const style = getComputedStyle(row);
+    const restingColor = style.getPropertyValue('--color-surface-strong').trim();
+    const activeColor = style.getPropertyValue('--color-surface-hover').trim();
+    let hovered = false;
+    let animations: ReturnType<typeof animate>[] = [];
+
+    const update = () => {
+      if (!aboutDialog?.open) return;
+
+      const active = hovered || row.matches(':focus-visible');
+      const duration = reducedMotion.matches ? 0 : 0.2;
+
+      animations = [
+        animate(row, { backgroundColor: active ? activeColor : restingColor }, { duration }),
+        animate(
+          icon,
+          {
+            opacity: active ? 1 : 0,
+            transform:
+              active || reducedMotion.matches ? 'translate(0px, 0px)' : 'translate(-4px, 4px)',
+          },
+          { duration, ease: [0.22, 1, 0.36, 1] },
+        ),
+      ];
+    };
+
+    hover(row, () => {
+      hovered = true;
+      update();
+      return () => {
+        hovered = false;
+        update();
+      };
+    });
+    row.addEventListener('focus', update);
+    row.addEventListener('blur', update);
+    reducedMotion.addEventListener('change', update);
+    // Stop interrupted animations before the dialog becomes hidden.
+    aboutDialog?.addEventListener('beforetoggle', () => {
+      hovered = false;
+      animations.forEach((animation) => animation.stop());
+      animations = [];
+      row.style.removeProperty('background-color');
+      icon.style.removeProperty('opacity');
+      icon.style.removeProperty('transform');
+    });
+  });
+
   document.querySelectorAll<HTMLImageElement>('[data-experience-logo]').forEach((logo) => {
     const showInitial = () => {
       logo.hidden = true;
@@ -264,9 +317,8 @@ const principles = [
   }
 
   .about-section {
-    margin-top: 56px;
+    margin-top: 72px;
     padding-top: 36px;
-    border-top: 1px solid var(--color-border);
   }
 
   .about-section h3 {
@@ -310,11 +362,8 @@ const principles = [
     min-height: 96px;
     padding: 20px 24px;
     color: inherit;
+    background: var(--color-surface-strong);
     text-decoration: none;
-  }
-
-  .about-experience:hover {
-    background: var(--color-surface-hover);
   }
 
   .about-experience:focus-visible {
@@ -349,8 +398,6 @@ const principles = [
   }
 
   .about-experience-company {
-    display: grid;
-    gap: 4px;
     min-width: 0;
   }
 
@@ -358,12 +405,6 @@ const principles = [
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.4;
-  }
-
-  .about-experience-employment {
-    color: var(--color-muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.5;
   }
 
   .about-experience-position {
@@ -389,7 +430,9 @@ const principles = [
     text-transform: uppercase;
   }
 
-  .about-experience i {
+  .about-experience-link-icon {
+    opacity: 0;
+    transform: translate(-4px, 4px);
     color: var(--color-muted-foreground);
   }
 
@@ -497,7 +540,7 @@ const principles = [
     }
 
     .about-section {
-      margin-top: 40px;
+      margin-top: 56px;
       padding-top: 28px;
     }
 

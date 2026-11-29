@@ -1,5 +1,7 @@
 ## Development
 
+Use Motion (motion.dev) for new or updated UI interaction animations.
+
 When starting the dev server, use background mode:
 
 ```
