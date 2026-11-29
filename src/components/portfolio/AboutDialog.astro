@@ -237,6 +237,62 @@ const principles = [
     });
   });
 
+  document.querySelectorAll<HTMLElement>('.about-principle summary').forEach((summary) => {
+    const icon = summary.querySelector<HTMLElement>('i');
+    if (!icon) return;
+
+    const style = getComputedStyle(summary);
+    const restingBackground = style.getPropertyValue('--color-surface').trim();
+    const activeBackground = style.getPropertyValue('--color-surface-strong').trim();
+    const restingColor = style.color;
+    const restingIconColor = getComputedStyle(icon).color;
+    const activeColor = style.getPropertyValue('--color-gray-0').trim();
+    let hovered = false;
+    let animations: ReturnType<typeof animate>[] = [];
+
+    const update = () => {
+      if (!aboutDialog?.open) return;
+
+      const active = hovered || summary.matches(':focus-visible');
+      const transition = {
+        duration: reducedMotion.matches ? 0 : 0.2,
+        ease: [0.22, 1, 0.36, 1] as const,
+      };
+
+      animations = [
+        animate(
+          summary,
+          {
+            backgroundColor: active ? activeBackground : restingBackground,
+            color: active ? activeColor : restingColor,
+          },
+          transition,
+        ),
+        animate(icon, { color: active ? activeColor : restingIconColor }, transition),
+      ];
+    };
+
+    hover(summary, () => {
+      hovered = true;
+      update();
+      return () => {
+        hovered = false;
+        update();
+      };
+    });
+    summary.addEventListener('focus', update);
+    summary.addEventListener('blur', update);
+    reducedMotion.addEventListener('change', update);
+    aboutDialog?.addEventListener('beforetoggle', () => {
+      hovered = false;
+      animations.forEach((animation) => animation.stop());
+      animations = [];
+      summary.style.removeProperty('background-color');
+      summary.style.removeProperty('color');
+      icon.style.removeProperty('color');
+    });
+  });
+
   document.querySelectorAll<HTMLImageElement>('[data-experience-logo]').forEach((logo) => {
     const showInitial = () => {
       logo.hidden = true;
@@ -452,6 +508,8 @@ const principles = [
     gap: 24px;
     min-height: 68px;
     padding: 18px 4px;
+    background: var(--color-surface);
+    border-radius: 8px;
     list-style: none;
     cursor: pointer;
     font-size: 1rem;
@@ -459,10 +517,6 @@ const principles = [
 
   .about-principle summary::-webkit-details-marker {
     display: none;
-  }
-
-  .about-principle summary:hover {
-    color: var(--color-gray-0);
   }
 
   .about-principle summary i {
