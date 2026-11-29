@@ -45,24 +45,24 @@ const workExperience = [
 
 const principles = [
   {
-    title: 'Grit & Drive.',
+    title: 'Stay with the hard questions.',
     description:
-      'Great design requires persistence, embracing challenges, navigating ambiguity, and pushing through complexity to create meaningful solutions.',
+      'I work through ambiguity and keep refining until a complex problem becomes a clear, accessible experience.',
   },
   {
-    title: 'Growth mindset',
+    title: 'Learn before deciding.',
     description:
-      'Growth mindset requires challenging assumptions and staying open to new perspectives to refine both craft thinking.',
+      'I question assumptions, study how things work, and pay attention to the people using them before deciding what to design.',
   },
   {
-    title: 'Adapt & Evolve.',
+    title: 'Stay open to change.',
     description:
-      'Technology and design are constantly changing. It’s important to remain adaptable, learning and iterating with a pulse on the future.',
+      'I keep learning and adapting as technology evolves, staying open to new ways of making products useful.',
   },
   {
-    title: 'Play with Purpose.',
+    title: 'Explore with purpose.',
     description:
-      'Design should be both impactful and enjoyable. I approach my work with curiosity, creativity, and a sense of play.',
+      'I make room to experiment, then bring each idea back to what matters: helping people use the product with ease.',
   },
 ];
 ---
@@ -149,18 +149,19 @@ const principles = [
           details until the experience feels natural. When it feels effortless to use, the hard
           thinking has done its job.
         </p>
-        <h3 id="about-philosophy-title">My work philosophy</h3>
-        <div class="about-principles">
-          {principles.map(({ title, description }) => (
-            <details class="about-principle">
-              <summary>
-                <span>{title}</span>
-                <i class="ph ph-plus" aria-hidden="true"></i>
-              </summary>
-              <p>{description}</p>
-            </details>
+        <h3 id="about-philosophy-title">Principles</h3>
+        <ol class="about-principles" role="list">
+          {principles.map(({ title, description }, index) => (
+            <li class="about-principle">
+              <span class="about-principle-number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <p>
+                <strong>{title}</strong> {description}
+              </p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section class="about-section" aria-labelledby="about-gallery-title">
@@ -238,23 +239,21 @@ const principles = [
     });
   });
 
-  document.querySelectorAll<HTMLElement>('.about-principle summary').forEach((summary) => {
-    const icon = summary.querySelector<HTMLElement>('i');
-    if (!icon) return;
+  document.querySelectorAll<HTMLElement>('.about-principle').forEach((principle) => {
+    const number = principle.querySelector<HTMLElement>('.about-principle-number');
+    if (!number) return;
 
-    const style = getComputedStyle(summary);
+    const style = getComputedStyle(principle);
     const restingBackground = style.getPropertyValue('--color-surface').trim();
     const activeBackground = style.getPropertyValue('--color-surface-strong').trim();
-    const restingColor = style.color;
-    const restingIconColor = getComputedStyle(icon).color;
-    const activeColor = style.getPropertyValue('--color-gray-0').trim();
+    const restingNumberColor = getComputedStyle(number).color;
+    const activeNumberColor = style.getPropertyValue('--color-foreground').trim();
     let hovered = false;
     let animations: ReturnType<typeof animate>[] = [];
 
     const update = () => {
       if (!aboutDialog?.open) return;
 
-      const active = hovered || summary.matches(':focus-visible');
       const transition = {
         duration: reducedMotion.matches ? 0 : 0.2,
         ease: [0.22, 1, 0.36, 1] as const,
@@ -262,18 +261,15 @@ const principles = [
 
       animations = [
         animate(
-          summary,
-          {
-            backgroundColor: active ? activeBackground : restingBackground,
-            color: active ? activeColor : restingColor,
-          },
+          principle,
+          { backgroundColor: hovered ? activeBackground : restingBackground },
           transition,
         ),
-        animate(icon, { color: active ? activeColor : restingIconColor }, transition),
+        animate(number, { color: hovered ? activeNumberColor : restingNumberColor }, transition),
       ];
     };
 
-    hover(summary, () => {
+    hover(principle, () => {
       hovered = true;
       update();
       return () => {
@@ -281,16 +277,13 @@ const principles = [
         update();
       };
     });
-    summary.addEventListener('focus', update);
-    summary.addEventListener('blur', update);
     reducedMotion.addEventListener('change', update);
     aboutDialog?.addEventListener('beforetoggle', () => {
       hovered = false;
       animations.forEach((animation) => animation.stop());
       animations = [];
-      summary.style.removeProperty('background-color');
-      summary.style.removeProperty('color');
-      icon.style.removeProperty('color');
+      principle.style.removeProperty('background-color');
+      number.style.removeProperty('color');
     });
   });
 
@@ -494,44 +487,38 @@ const principles = [
   }
 
   .about-principles {
-    margin-top: 24px;
-    border-bottom: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin: 24px -12px 0;
+    padding: 0;
+    list-style: none;
   }
 
   .about-principle {
-    border-top: 1px solid var(--color-border);
-  }
-
-  .about-principle summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    min-height: 68px;
-    padding: 18px 4px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    padding: 12px;
     background: var(--color-surface);
     border-radius: 8px;
-    list-style: none;
-    cursor: pointer;
-    font-size: 1rem;
   }
 
-  .about-principle summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .about-principle summary i {
-    flex-shrink: 0;
+  .about-principle-number {
     color: var(--color-muted-foreground);
-  }
-
-  .about-principle[open] summary i {
-    transform: rotate(45deg);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.65;
   }
 
   .about-principle p {
-    max-width: 65ch;
-    padding: 0 36px 24px 4px;
+    margin: 0;
+    color: var(--color-foreground);
+  }
+
+  .about-principle strong {
+    font-weight: 600;
   }
 
   .about-photo-grid {
@@ -597,6 +584,11 @@ const principles = [
     .about-section {
       margin-top: 56px;
       padding-top: 28px;
+    }
+
+    .about-principles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
 
     .about-experience {
