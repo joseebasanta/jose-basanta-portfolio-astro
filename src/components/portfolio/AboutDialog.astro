@@ -149,7 +149,9 @@ const principles = [
           details until the experience feels natural. When it feels effortless to use, the hard
           thinking has done its job.
         </p>
-        <h3 id="about-philosophy-title">Principles</h3>
+        <h3 class="about-principles-title" id="about-philosophy-title">
+          Principles
+        </h3>
         <ol class="about-principles" role="list">
           {principles.map(({ title, description }, index) => (
             <li class="about-principle">
@@ -236,54 +238,6 @@ const principles = [
       row.style.removeProperty('background-color');
       icon.style.removeProperty('opacity');
       icon.style.removeProperty('transform');
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('.about-principle').forEach((principle) => {
-    const number = principle.querySelector<HTMLElement>('.about-principle-number');
-    if (!number) return;
-
-    const style = getComputedStyle(principle);
-    const restingBackground = style.getPropertyValue('--color-surface').trim();
-    const activeBackground = style.getPropertyValue('--color-surface-strong').trim();
-    const restingNumberColor = getComputedStyle(number).color;
-    const activeNumberColor = style.getPropertyValue('--color-foreground').trim();
-    let hovered = false;
-    let animations: ReturnType<typeof animate>[] = [];
-
-    const update = () => {
-      if (!aboutDialog?.open) return;
-
-      const transition = {
-        duration: reducedMotion.matches ? 0 : 0.2,
-        ease: [0.22, 1, 0.36, 1] as const,
-      };
-
-      animations = [
-        animate(
-          principle,
-          { backgroundColor: hovered ? activeBackground : restingBackground },
-          transition,
-        ),
-        animate(number, { color: hovered ? activeNumberColor : restingNumberColor }, transition),
-      ];
-    };
-
-    hover(principle, () => {
-      hovered = true;
-      update();
-      return () => {
-        hovered = false;
-        update();
-      };
-    });
-    reducedMotion.addEventListener('change', update);
-    aboutDialog?.addEventListener('beforetoggle', () => {
-      hovered = false;
-      animations.forEach((animation) => animation.stop());
-      animations = [];
-      principle.style.removeProperty('background-color');
-      number.style.removeProperty('color');
     });
   });
 
@@ -384,7 +338,7 @@ const principles = [
   }
 
   .about-section .about-philosophy-intro {
-    margin-bottom: 36px;
+    margin-bottom: 60px;
     color: var(--color-foreground);
     font-size: clamp(1.125rem, 2.3vw, 1.5rem);
     font-weight: 500;
@@ -486,6 +440,13 @@ const principles = [
     color: var(--color-muted-foreground);
   }
 
+  .about-section .about-principles-title {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+
   .about-principles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -501,8 +462,6 @@ const principles = [
     align-content: start;
     gap: 12px;
     padding: 12px;
-    background: var(--color-surface);
-    border-radius: 8px;
   }
 
   .about-principle-number {
