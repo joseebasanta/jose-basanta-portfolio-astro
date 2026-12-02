@@ -11,6 +11,11 @@ import frictionFigure from '@/assets/22.jpeg';
 import frictionStone from '@/assets/33.jpeg';
 import frictionTitle from '@/assets/44.jpeg';
 import frictionFramed from '@/assets/55.jpeg';
+import abstractFormsCover from '@/assets/new-craft-cover.png';
+import abstractFormsDetailOne from '@/assets/new-craft-01.png';
+import abstractFormsDetailTwo from '@/assets/new-craft-02.png';
+import abstractFormsDetailThree from '@/assets/new-craft-03.png';
+import abstractFormsFramed from '@/assets/new-craft-04.png';
 import collective2077Cover from '@/assets/collective-2077-cover.png';
 import collective2077BrandGraphics from '@/assets/collective-2077/01-brand-graphics.png';
 import collective2077Editorial from '@/assets/collective-2077/02-editorial-illustrations.png';
@@ -402,8 +407,35 @@ const columns = [
   },
 ];
 
+const abstractFormsDeck = {
+  id: 'abstract-forms',
+  title: 'Abstract Forms',
+  artwork: [
+    {
+      image: abstractFormsCover,
+      alt: 'Blue abstract composition with reflective organic forms and floating spheres.',
+    },
+    {
+      image: abstractFormsDetailOne,
+      alt: 'Close-up of a reflective blue organic form beside a floating oval.',
+    },
+    {
+      image: abstractFormsDetailTwo,
+      alt: 'Detail of blue metallic forms with warm highlights and a grainy texture.',
+    },
+    {
+      image: abstractFormsDetailThree,
+      alt: 'Reflective organic shapes surrounding a glowing blue sphere.',
+    },
+    {
+      image: abstractFormsFramed,
+      alt: 'Framed blue abstract print leaning against a concrete wall on a tiled floor.',
+    },
+  ],
+};
+
 const decks = await Promise.all(
-  columns.map(async ({ deck }) => ({
+  [...columns.map(({ deck }) => deck), abstractFormsDeck].map(async (deck) => ({
     id: deck.id,
     title: deck.title,
     slides: await Promise.all(
@@ -497,7 +529,7 @@ const decks = await Promise.all(
         ))}
       </nav>
       <div class="project-grid">
-        {columns.map((column) => (
+        {columns.map((column, index) => (
           <div class="project-stack">
             {column.projects.map((project) => (
               <button
@@ -540,17 +572,19 @@ const decks = await Promise.all(
                 </span>
               </button>
             ))}
-            <button
-              type="button"
-              class="project-card project-cover"
-              data-project={column.deck.id}
-              data-gallery-views="visual-craft"
-              hidden
-              aria-label={`View ${column.deck.title} image carousel`}
-              aria-haspopup="dialog"
-            >
-              <Image {...projectCoverImageOptions} src={column.deck.artwork[0].image} alt="" />
-            </button>
+            {[column.deck, ...(index === 0 ? [abstractFormsDeck] : [])].map((deck) => (
+              <button
+                type="button"
+                class="project-card project-cover"
+                data-project={deck.id}
+                data-gallery-views="visual-craft"
+                hidden
+                aria-label={`View ${deck.title} image carousel`}
+                aria-haspopup="dialog"
+              >
+                <Image {...projectCoverImageOptions} src={deck.artwork[0].image} alt="" />
+              </button>
+            ))}
           </div>
         ))}
       </div>
