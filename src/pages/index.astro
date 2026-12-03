@@ -56,6 +56,7 @@ import '@phosphor-icons/web/regular';
 import '@/styles/portfolio.css';
 
 const contactEmail = 'joseebasanta@gmail.com';
+type CarouselArtwork = { image: ImageMetadata; alt: string; imageScale?: number };
 const kamigotchiDescription =
   'Graphic design and motion assets created for Kamigotchi, an on-chain idle MMORPG.';
 const ethSalvadorDescription =
@@ -430,6 +431,7 @@ const abstractFormsDeck = {
     {
       image: abstractFormsFramed,
       alt: 'Framed blue abstract print leaning against a concrete wall on a tiled floor.',
+      imageScale: 1.11,
     },
   ],
 };
@@ -439,9 +441,10 @@ const decks = await Promise.all(
     id: deck.id,
     title: deck.title,
     slides: await Promise.all(
-      deck.artwork.map(async ({ image, alt }) => ({
+      deck.artwork.map(async ({ image, alt, imageScale }: CarouselArtwork) => ({
         image: (await getImage({ src: image, width: 880, format: 'webp', quality: 'high' })).src,
         alt,
+        imageScale,
         title: deck.title,
       })),
     ),

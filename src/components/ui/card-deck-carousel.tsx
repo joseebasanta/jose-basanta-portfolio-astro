@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import './card-deck-carousel.css';
 
-type Slide = { image: string; alt: string; title: string };
+type Slide = { image: string; alt: string; title: string; imageScale?: number };
 type Props = { slides: Slide[] };
 type Position = {
   index: number;
@@ -241,7 +241,12 @@ function CardDeckCarousel({ slides }: Props) {
               onPointerCancel={isTop ? cancelDrag : undefined}
               onLostPointerCapture={isTop ? cancelDrag : undefined}
             >
-              <img src={slide.image} alt={isTop ? slide.alt : ''} draggable={false} />
+              <img
+                src={slide.image}
+                alt={isTop ? slide.alt : ''}
+                draggable={false}
+                style={slide.imageScale ? { transform: `scale(${slide.imageScale})` } : undefined}
+              />
             </div>
           );
         })}
