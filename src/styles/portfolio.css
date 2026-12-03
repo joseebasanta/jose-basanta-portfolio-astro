@@ -215,7 +215,7 @@
 }
 
 .profile-links {
-  @apply text-label-sm;
+  @apply text-label-md;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
