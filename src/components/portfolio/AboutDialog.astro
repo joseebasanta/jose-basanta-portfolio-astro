@@ -69,7 +69,7 @@ const principles = [
 
 <dialog class="studio-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
   <button type="button" class="close-button" data-close aria-label="Close about" autofocus>
-    <i class="ph ph-x" aria-hidden="true"></i>
+    <i class="ph-bold ph-x" aria-hidden="true"></i>
   </button>
   <div class="about-scroll" data-dialog-scroll>
     <div class="about-content">
@@ -135,7 +135,10 @@ const principles = [
                   {yearRange}
                 </span>
               </span>
-              <i class="ph ph-arrow-up-right about-experience-link-icon" aria-hidden="true"></i>
+              <i
+                class="ph-bold ph-arrow-up-right about-experience-link-icon"
+                aria-hidden="true"
+              ></i>
               <span class="sr-only"> (opens in a new tab)</span>
             </a>
           ))}
@@ -172,7 +175,7 @@ const principles = [
         <div class="about-photo-grid" aria-label="Personal photo placeholders">
           {Array.from({ length: 4 }, (_, index) => (
             <div class="about-photo-placeholder">
-              <i class="ph ph-image" aria-hidden="true"></i>
+              <i class="ph-bold ph-image" aria-hidden="true"></i>
               <span class="sr-only">Personal photo {index + 1} to be added</span>
             </div>
           ))}

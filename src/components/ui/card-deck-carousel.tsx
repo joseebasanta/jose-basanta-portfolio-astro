@@ -253,14 +253,14 @@ function CardDeckCarousel({ slides }: Props) {
       </div>
       <div className="card-deck-controls">
         <button type="button" aria-label="Previous image" onClick={previous}>
-          <i className="ph ph-caret-left" aria-hidden="true" />
+          <i className="ph-bold ph-caret-left" aria-hidden="true" />
         </button>
         <h2>{slides[top].title}</h2>
         <span className="card-deck-count" aria-hidden="true">
           <b>{pad(top + 1)}</b> / {pad(count)}
         </span>
         <button type="button" aria-label="Next image" onClick={next}>
-          <i className="ph ph-caret-right" aria-hidden="true" />
+          <i className="ph-bold ph-caret-right" aria-hidden="true" />
         </button>
       </div>
       <span className="sr-only" role="status">

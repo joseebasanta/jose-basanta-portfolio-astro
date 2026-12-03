@@ -52,7 +52,7 @@ import kamigotchiStickers from '@/assets/kamigotchi/07-stickers.png';
 import { DialogCardDeckCarousel } from '@/components/ui/card-deck-carousel';
 import AboutDialog from '@/components/portfolio/AboutDialog.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import '@phosphor-icons/web/regular';
+import '@phosphor-icons/web/bold';
 import '@/styles/portfolio.css';
 
 const contactEmail = 'joseebasanta@gmail.com';
@@ -487,12 +487,12 @@ const decks = await Promise.all(
             <span class="contact-message" aria-hidden="true">
               Get in touch
               <span class="contact-icon">
-                <i class="ph ph-envelope-simple"></i>
-                <i class="ph ph-copy"></i>
+                <i class="ph-bold ph-envelope-simple"></i>
+                <i class="ph-bold ph-copy"></i>
               </span>
             </span>
             <span class="contact-confirmation" aria-hidden="true">
-              Email copied <i class="ph ph-check"></i>
+              Email copied <i class="ph-bold ph-check"></i>
             </span>
             <span class="contact-preview" id="contact-email">{contactEmail}</span>
           </button>
@@ -504,17 +504,17 @@ const decks = await Promise.all(
       </div>
       <nav class="profile-links" aria-label="More from Jose">
         <a href="https://x.com/joseebasanta" target="_blank" rel="noopener">
-          X / Twitter <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          X / Twitter <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
         </a>
         <a
           href="https://www.linkedin.com/in/jose-basanta-544052211/"
           target="_blank"
           rel="noopener"
         >
-          LinkedIn <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          LinkedIn <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
         </a>
         <a href="https://github.com/joseebasanta" target="_blank" rel="noopener">
-          GitHub <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          GitHub <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
         </a>
       </nav>
     </aside>
@@ -575,7 +575,7 @@ const decks = await Promise.all(
                 </span>
               </button>
             ))}
-            {[column.deck, ...(index === 0 ? [abstractFormsDeck] : [])].map((deck) => (
+            {[column.deck, ...(index === 1 ? [abstractFormsDeck] : [])].map((deck) => (
               <button
                 type="button"
                 class="project-card project-cover"
@@ -608,7 +608,7 @@ const decks = await Promise.all(
             aria-label="Close project"
             autofocus
           >
-            <i class="ph ph-x" aria-hidden="true"></i>
+            <i class="ph-bold ph-x" aria-hidden="true"></i>
           </button>
           <div class="visual-project-heading">
             <div>
@@ -627,7 +627,7 @@ const decks = await Promise.all(
                 target="_blank"
                 rel="noopener"
               >
-                View Website <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+                View Website <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
               </a>
             )}
           </div>
@@ -703,7 +703,7 @@ const decks = await Promise.all(
           aria-label="Close image carousel"
           autofocus
         >
-          <i class="ph ph-x" aria-hidden="true"></i>
+          <i class="ph-bold ph-x" aria-hidden="true"></i>
         </button>
         <DialogCardDeckCarousel
           client:load
