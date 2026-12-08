@@ -45,15 +45,21 @@ const { title, artwork } = Astro.props;
 
 <script>
   import { animate } from 'motion/mini';
+  import { spring } from 'motion';
 
   document.querySelectorAll<HTMLElement>('[data-project-gallery]').forEach((gallery) => {
     const images = [...gallery.querySelectorAll<HTMLImageElement>('[data-gallery-image]')];
     const buttons = [...gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumbnail]')];
     const status = gallery.querySelector<HTMLElement>('[data-gallery-status]');
+    const thumbnails = gallery.querySelector<HTMLElement>('.project-gallery-thumbnails')!;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const animations = new Map<HTMLElement, ReturnType<typeof animate>>();
+    const targets = new Map<HTMLElement, { opacity: number; transform?: string }>();
     let active = 0;
     let generation = 0;
+    let hovered: number | null = null;
+    let focused: number | null = null;
 
     const transition = (
       element: HTMLElement,
@@ -61,6 +67,9 @@ const { title, artwork } = Astro.props;
       transform?: string,
       instant = false,
     ) => {
+      const previous = targets.get(element);
+      if (!instant && previous?.opacity === opacity && previous.transform === transform) return;
+      targets.set(element, { opacity, transform });
       const current = getComputedStyle(element);
       const fromOpacity = Number(current.opacity);
       const fromTransform = current.transform;
@@ -76,9 +85,31 @@ const { title, artwork } = Astro.props;
             opacity: [fromOpacity, opacity],
             ...(transform ? { transform: [fromTransform, transform] } : {}),
           },
-          { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
+          transform
+            ? { type: spring, duration: 0.32, bounce: 0.08 }
+            : { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
         ),
       );
+    };
+
+    const renderThumbnails = (instant = false) => {
+      const width = Number.parseFloat(getComputedStyle(buttons[0]).width);
+      // Keep enough room for the enlarged thumbnail without wrapping or clipping.
+      const requiredWidth = width * (buttons.length + 0.5) + (buttons.length - 1) * 8 + 8;
+      const magnified =
+        finePointer.matches && thumbnails.clientWidth >= requiredWidth
+          ? (hovered ?? focused)
+          : null;
+      buttons.forEach((button, index) => {
+        const selected = index === active;
+        button.setAttribute('aria-pressed', String(selected));
+        transition(
+          button,
+          selected || index === magnified ? 1 : 0.6,
+          `translateX(${magnified !== null && index > magnified ? width * 0.5 : 0}px) scale(${index === magnified ? 1.5 : 1})`,
+          instant,
+        );
+      });
     };
 
     const render = (instant = false) => {
@@ -86,16 +117,7 @@ const { title, artwork } = Astro.props;
         image.setAttribute('aria-hidden', String(index !== active));
         transition(image, index === active ? 1 : 0, undefined, instant);
       });
-      buttons.forEach((button, index) => {
-        const selected = index === active;
-        button.setAttribute('aria-pressed', String(selected));
-        transition(
-          button,
-          selected ? 1 : 0.6,
-          selected ? 'translateY(-2px) scale(1.08)' : 'translateY(0px) scale(1)',
-          instant,
-        );
-      });
+      renderThumbnails(instant);
     };
 
     const select = async (index: number, announce = false) => {
@@ -115,10 +137,25 @@ const { title, artwork } = Astro.props;
 
     buttons.forEach((button, index) => {
       button.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse' || event.pointerType === 'pen') void select(index);
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+          hovered = index;
+          focused = null;
+          renderThumbnails();
+          void select(index);
+        }
+      });
+      button.addEventListener('pointerleave', () => {
+        if (hovered === index) hovered = null;
+        renderThumbnails();
       });
       button.addEventListener('focus', () => {
+        focused = button.matches(':focus-visible') ? index : null;
+        renderThumbnails();
         void select(index, true);
+      });
+      button.addEventListener('blur', () => {
+        if (focused === index) focused = null;
+        renderThumbnails();
       });
       button.addEventListener('click', () => {
         void select(index, true);
@@ -149,10 +186,18 @@ const { title, artwork } = Astro.props;
     gallery.closest('dialog')?.addEventListener('close', () => {
       generation++;
       active = 0;
+      hovered = null;
+      focused = null;
       render(true);
       if (status) status.textContent = '';
     });
     reducedMotion.addEventListener('change', () => render(true));
+    finePointer.addEventListener('change', () => {
+      hovered = null;
+      focused = null;
+      renderThumbnails(true);
+    });
+    window.addEventListener('resize', () => renderThumbnails(true));
     render(true);
   });
 </script>
@@ -181,10 +226,10 @@ const { title, artwork } = Astro.props;
 
   .project-gallery-thumbnails {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    align-items: flex-end;
     gap: 8px;
-    padding: 16px 4px 4px;
+    height: 64px;
+    padding: 12px 4px 4px;
   }
 
   .project-gallery-thumbnail {
@@ -192,7 +237,7 @@ const { title, artwork } = Astro.props;
     display: grid;
     place-items: center;
     width: clamp(48px, 7vw, 64px);
-    min-height: 48px;
+    height: 48px;
     padding: 3px;
     border: 1px solid transparent;
     border-radius: 5px;
@@ -200,6 +245,7 @@ const { title, artwork } = Astro.props;
     opacity: 0.6;
     cursor: pointer;
     touch-action: manipulation;
+    transform-origin: left bottom;
   }
 
   .project-gallery-thumbnail[aria-pressed='true'] {
@@ -210,9 +256,14 @@ const { title, artwork } = Astro.props;
   .project-gallery-thumbnail img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    height: 100%;
     object-fit: contain;
     border-radius: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-gallery-thumbnails {
+      height: 92px;
+    }
   }
 </style>
