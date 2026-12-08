@@ -45,79 +45,146 @@ const { title, artwork } = Astro.props;
 
 <script>
   import { animate } from 'motion/mini';
-  import { spring } from 'motion';
+  import { frame, springValue } from 'motion';
 
   document.querySelectorAll<HTMLElement>('[data-project-gallery]').forEach((gallery) => {
     const images = [...gallery.querySelectorAll<HTMLImageElement>('[data-gallery-image]')];
     const buttons = [...gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumbnail]')];
     const status = gallery.querySelector<HTMLElement>('[data-gallery-status]');
     const thumbnails = gallery.querySelector<HTMLElement>('.project-gallery-thumbnails')!;
+    const dialog = gallery.closest('dialog');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const animations = new Map<HTMLElement, ReturnType<typeof animate>>();
-    const targets = new Map<HTMLElement, { opacity: number; transform?: string }>();
+    const imageAnimations = new Map<HTMLImageElement, ReturnType<typeof animate>>();
+    const imageTargets = new Map<HTMLImageElement, number>();
+    const magnifications = buttons.map(() =>
+      springValue<number>(0, {
+        stiffness: 420,
+        damping: 36,
+        mass: 0.8,
+      }),
+    );
+    const scaleTargets = buttons.map(() => 0);
     let active = 0;
     let generation = 0;
-    let hovered: number | null = null;
+    let pointer: { x: number; y: number } | null = null;
     let focused: number | null = null;
+    let width = 64;
+    let height = 48;
+    let gap = 8;
+    let paddingLeft = 4;
+    let paddingRight = 4;
+    let paddingBottom = 4;
 
-    const transition = (
-      element: HTMLElement,
-      opacity: number,
-      transform?: string,
-      instant = false,
-    ) => {
-      const previous = targets.get(element);
-      if (!instant && previous?.opacity === opacity && previous.transform === transform) return;
-      targets.set(element, { opacity, transform });
-      const current = getComputedStyle(element);
-      const fromOpacity = Number(current.opacity);
-      const fromTransform = current.transform;
-      animations.get(element)?.cancel();
-      element.style.opacity = String(opacity);
-      if (transform) element.style.transform = transform;
-      if (instant || reducedMotion.matches) return;
-      animations.set(
-        element,
-        animate(
-          element,
-          {
-            opacity: [fromOpacity, opacity],
-            ...(transform ? { transform: [fromTransform, transform] } : {}),
-          },
-          transform
-            ? { type: spring, duration: 0.32, bounce: 0.08 }
-            : { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
-        ),
-      );
+    const measure = () => {
+      const buttonStyle = getComputedStyle(buttons[0]);
+      const rowStyle = getComputedStyle(thumbnails);
+      width = Number.parseFloat(buttonStyle.width);
+      height = Number.parseFloat(buttonStyle.height);
+      gap = Number.parseFloat(rowStyle.columnGap);
+      paddingLeft = Number.parseFloat(rowStyle.paddingLeft);
+      paddingRight = Number.parseFloat(rowStyle.paddingRight);
+      paddingBottom = Number.parseFloat(rowStyle.paddingBottom);
     };
 
-    const renderThumbnails = (instant = false) => {
-      const width = Number.parseFloat(getComputedStyle(buttons[0]).width);
-      // Keep enough room for the enlarged thumbnail without wrapping or clipping.
-      const requiredWidth = width * (buttons.length + 0.5) + (buttons.length - 1) * 8 + 8;
-      const magnified =
-        finePointer.matches && thumbnails.clientWidth >= requiredWidth
-          ? (hovered ?? focused)
-          : null;
+    const paint = () => {
+      let shift = 0;
       buttons.forEach((button, index) => {
-        const selected = index === active;
-        button.setAttribute('aria-pressed', String(selected));
-        transition(
-          button,
-          selected || index === magnified ? 1 : 0.6,
-          `translateX(${magnified !== null && index > magnified ? width * 0.5 : 0}px) scale(${index === magnified ? 1.5 : 1})`,
-          instant,
-        );
+        const growth = Math.max(0, Math.min(0.5, magnifications[index].get()));
+        button.style.transform = `translateX(${shift}px) scale(${1 + growth})`;
+        button.style.opacity = String(index === active ? 1 : 0.6 + growth * 0.8);
+        shift += width * growth;
       });
     };
+    const schedulePaint = () => {
+      frame.render(paint);
+    };
+    magnifications.forEach((value) => value.on('change', schedulePaint));
 
-    const render = (instant = false) => {
-      images.forEach((image, index) => {
-        image.setAttribute('aria-hidden', String(index !== active));
-        transition(image, index === active ? 1 : 0, undefined, instant);
+    // Work from the untransformed row, so animated bounds cannot feed jitter back in.
+    const growthAt = (x: number, distanceY: number) =>
+      buttons.map((_, index) => {
+        const center = paddingLeft + index * (width + gap) + width / 2;
+        const distance = Math.hypot(x - center, distanceY * 1.25);
+        const progress = Math.min(1, distance / (width * 2));
+        return 0.25 * (1 + Math.cos(Math.PI * progress));
       });
-      renderThumbnails(instant);
+
+    const updateMagnification = (instant = false) => {
+      let next = buttons.map(() => 0);
+      const row = thumbnails.getBoundingClientRect();
+      const requiredWidth =
+        width * (buttons.length + 1) + gap * (buttons.length - 1) + paddingLeft + paddingRight;
+      if ((!dialog || dialog.open) && finePointer.matches && row.width >= requiredWidth) {
+        if (pointer) {
+          const x = pointer.x - row.left;
+          const y = pointer.y - row.top;
+          const bottom = row.height - paddingBottom;
+          const distanceY = Math.max(bottom - height - y, y - bottom, 0);
+          // Invert the proposed expansion analytically. This keeps the magnification
+          // centered under the cursor without measuring moving thumbnails or guessing
+          // from the previous animation frame. The same pointer always has one target.
+          let low = x - buttons.length * width * 0.5;
+          let high = x;
+          for (let step = 0; step < 14; step++) {
+            const candidate = (low + high) / 2;
+            const growth = growthAt(candidate, distanceY);
+            const expansion = growth.reduce((total, amount, index) => {
+              const left = paddingLeft + index * (width + gap);
+              const fraction = Math.max(0, Math.min(1, (candidate - left) / width));
+              return total + width * amount * fraction;
+            }, 0);
+            if (candidate + expansion > x) high = candidate;
+            else low = candidate;
+          }
+          next = growthAt((low + high) / 2, distanceY);
+        } else if (focused !== null) {
+          next = growthAt(paddingLeft + focused * (width + gap) + width / 2, 0);
+        }
+      }
+      next.forEach((target, index) => {
+        if (instant || reducedMotion.matches) {
+          magnifications[index].jump(target);
+        } else if (Math.abs(target - scaleTargets[index]) > 0.00001) {
+          // springValue steers its existing spring and preserves velocity on retarget.
+          magnifications[index].set(target);
+        }
+        scaleTargets[index] = target;
+      });
+      if (instant || reducedMotion.matches) paint();
+    };
+    const readMagnification = () => updateMagnification();
+    const scheduleMagnification = () => {
+      frame.read(readMagnification);
+    };
+
+    const renderSelection = (instant = false) => {
+      images.forEach((image, index) => {
+        const opacity = index === active ? 1 : 0;
+        image.setAttribute('aria-hidden', String(index !== active));
+        if (!instant && imageTargets.get(image) === opacity) return;
+        imageTargets.set(image, opacity);
+        const from = Number(getComputedStyle(image).opacity);
+        imageAnimations.get(image)?.cancel();
+        image.style.opacity = String(opacity);
+        if (!instant && !reducedMotion.matches) {
+          imageAnimations.set(
+            image,
+            animate(
+              image,
+              { opacity: [from, opacity] },
+              {
+                duration: 0.16,
+                ease: [0.22, 1, 0.36, 1],
+              },
+            ),
+          );
+        }
+      });
+      buttons.forEach((button, index) => {
+        button.setAttribute('aria-pressed', String(index === active));
+      });
+      paint();
     };
 
     const select = async (index: number, announce = false) => {
@@ -130,32 +197,47 @@ const { title, artwork } = Astro.props;
         }
         if (request !== generation) return;
         active = index;
-        render();
+        renderSelection();
       }
       if (announce && status) status.textContent = `Image ${index + 1} of ${images.length}`;
     };
 
+    (dialog ?? gallery).addEventListener(
+      'pointermove',
+      (event) => {
+        if (!finePointer.matches || (event.pointerType !== 'mouse' && event.pointerType !== 'pen'))
+          return;
+        pointer = { x: event.clientX, y: event.clientY };
+        focused = null;
+        scheduleMagnification();
+      },
+      { passive: true },
+    );
+    const clearPointer = () => {
+      pointer = null;
+      scheduleMagnification();
+    };
+    (dialog ?? gallery).addEventListener('pointerleave', clearPointer);
+    (dialog ?? gallery).addEventListener('pointercancel', clearPointer);
+    dialog
+      ?.querySelector('.visual-project-scroll')
+      ?.addEventListener('scroll', scheduleMagnification, { passive: true });
+    window.addEventListener('blur', clearPointer);
+
     buttons.forEach((button, index) => {
+      // Selection follows the actual thumbnail hit area; proximity only affects size.
       button.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-          hovered = index;
-          focused = null;
-          renderThumbnails();
-          void select(index);
-        }
-      });
-      button.addEventListener('pointerleave', () => {
-        if (hovered === index) hovered = null;
-        renderThumbnails();
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') void select(index);
       });
       button.addEventListener('focus', () => {
         focused = button.matches(':focus-visible') ? index : null;
-        renderThumbnails();
+        if (focused !== null) pointer = null;
+        scheduleMagnification();
         void select(index, true);
       });
       button.addEventListener('blur', () => {
         if (focused === index) focused = null;
-        renderThumbnails();
+        scheduleMagnification();
       });
       button.addEventListener('click', () => {
         void select(index, true);
@@ -183,22 +265,31 @@ const { title, artwork } = Astro.props;
       });
     });
 
-    gallery.closest('dialog')?.addEventListener('close', () => {
+    dialog?.addEventListener('close', () => {
       generation++;
       active = 0;
-      hovered = null;
+      pointer = null;
       focused = null;
-      render(true);
+      updateMagnification(true);
+      renderSelection(true);
       if (status) status.textContent = '';
     });
-    reducedMotion.addEventListener('change', () => render(true));
-    finePointer.addEventListener('change', () => {
-      hovered = null;
-      focused = null;
-      renderThumbnails(true);
+    reducedMotion.addEventListener('change', () => {
+      updateMagnification(true);
+      renderSelection(true);
     });
-    window.addEventListener('resize', () => renderThumbnails(true));
-    render(true);
+    finePointer.addEventListener('change', () => {
+      pointer = null;
+      focused = null;
+      updateMagnification(true);
+    });
+    window.addEventListener('resize', () => {
+      measure();
+      updateMagnification(true);
+    });
+    measure();
+    updateMagnification(true);
+    renderSelection(true);
   });
 </script>
 
@@ -249,7 +340,6 @@ const { title, artwork } = Astro.props;
   }
 
   .project-gallery-thumbnail[aria-pressed='true'] {
-    border-color: var(--color-foreground);
     opacity: 1;
   }
 
