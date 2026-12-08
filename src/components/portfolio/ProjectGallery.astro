@@ -1,0 +1,218 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  title: string;
+  artwork: { image: ImageMetadata; alt: string }[];
+}
+
+const { title, artwork } = Astro.props;
+---
+
+<div class="project-gallery" data-project-gallery>
+  <div class="project-gallery-stage" role="group" aria-label={`${title} project images`}>
+    {artwork.map(({ image, alt }, index) => (
+      <Image
+        src={image}
+        alt={alt}
+        class="project-gallery-image"
+        widths={[400, 800, 1200, 1600]}
+        sizes="(max-width: 740px) calc(100vw - 32px), (max-width: 1333px) 49.555556vw, (max-width: 2016px) calc(55.555556vw - 80px), 1040px"
+        quality="high"
+        loading="lazy"
+        data-gallery-image
+        aria-hidden={index !== 0 ? 'true' : undefined}
+        style={`opacity: ${index === 0 ? 1 : 0}`}
+      />
+    ))}
+  </div>
+  <div class="project-gallery-thumbnails" role="group" aria-label={`Select an image for ${title}`}>
+    {artwork.map(({ image }, index) => (
+      <button
+        type="button"
+        class="project-gallery-thumbnail"
+        data-gallery-thumbnail
+        aria-label={`Show image ${index + 1} of ${artwork.length} for ${title}`}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+      >
+        <Image src={image} alt="" widths={[64, 128, 192]} sizes="64px" loading="lazy" />
+      </button>
+    ))}
+  </div>
+  <p class="sr-only" aria-live="polite" aria-atomic="true" data-gallery-status></p>
+</div>
+
+<script>
+  import { animate } from 'motion/mini';
+
+  document.querySelectorAll<HTMLElement>('[data-project-gallery]').forEach((gallery) => {
+    const images = [...gallery.querySelectorAll<HTMLImageElement>('[data-gallery-image]')];
+    const buttons = [...gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumbnail]')];
+    const status = gallery.querySelector<HTMLElement>('[data-gallery-status]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const animations = new Map<HTMLElement, ReturnType<typeof animate>>();
+    let active = 0;
+    let generation = 0;
+
+    const transition = (
+      element: HTMLElement,
+      opacity: number,
+      transform?: string,
+      instant = false,
+    ) => {
+      const current = getComputedStyle(element);
+      const fromOpacity = Number(current.opacity);
+      const fromTransform = current.transform;
+      animations.get(element)?.cancel();
+      element.style.opacity = String(opacity);
+      if (transform) element.style.transform = transform;
+      if (instant || reducedMotion.matches) return;
+      animations.set(
+        element,
+        animate(
+          element,
+          {
+            opacity: [fromOpacity, opacity],
+            ...(transform ? { transform: [fromTransform, transform] } : {}),
+          },
+          { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
+        ),
+      );
+    };
+
+    const render = (instant = false) => {
+      images.forEach((image, index) => {
+        image.setAttribute('aria-hidden', String(index !== active));
+        transition(image, index === active ? 1 : 0, undefined, instant);
+      });
+      buttons.forEach((button, index) => {
+        const selected = index === active;
+        button.setAttribute('aria-pressed', String(selected));
+        transition(
+          button,
+          selected ? 1 : 0.6,
+          selected ? 'translateY(-2px) scale(1.08)' : 'translateY(0px) scale(1)',
+          instant,
+        );
+      });
+    };
+
+    const select = async (index: number, announce = false) => {
+      const request = ++generation;
+      if (index !== active) {
+        try {
+          await images[index].decode();
+        } catch {
+          return;
+        }
+        if (request !== generation) return;
+        active = index;
+        render();
+      }
+      if (announce && status) status.textContent = `Image ${index + 1} of ${images.length}`;
+    };
+
+    buttons.forEach((button, index) => {
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') void select(index);
+      });
+      button.addEventListener('focus', () => {
+        void select(index, true);
+      });
+      button.addEventListener('click', () => {
+        void select(index, true);
+      });
+      button.addEventListener('keydown', (event) => {
+        let next: number;
+        switch (event.key) {
+          case 'ArrowRight':
+            next = (index + 1) % buttons.length;
+            break;
+          case 'ArrowLeft':
+            next = (index - 1 + buttons.length) % buttons.length;
+            break;
+          case 'Home':
+            next = 0;
+            break;
+          case 'End':
+            next = buttons.length - 1;
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+        buttons[next].focus({ preventScroll: true });
+      });
+    });
+
+    gallery.closest('dialog')?.addEventListener('close', () => {
+      generation++;
+      active = 0;
+      render(true);
+      if (status) status.textContent = '';
+    });
+    reducedMotion.addEventListener('change', () => render(true));
+    render(true);
+  });
+</script>
+
+<style>
+  .project-gallery {
+    min-width: 0;
+  }
+
+  .project-gallery-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--color-surface-strong);
+  }
+
+  .project-gallery-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .project-gallery-thumbnails {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 4px 4px;
+  }
+
+  .project-gallery-thumbnail {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(48px, 7vw, 64px);
+    min-height: 48px;
+    padding: 3px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: var(--color-surface-strong);
+    opacity: 0.6;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .project-gallery-thumbnail[aria-pressed='true'] {
+    border-color: var(--color-foreground);
+    opacity: 1;
+  }
+
+  .project-gallery-thumbnail img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: 2px;
+  }
+</style>

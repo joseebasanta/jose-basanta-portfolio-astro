@@ -51,6 +51,7 @@ import kamigotchiZoneVariants from '@/assets/kamigotchi/06-zone-variants.png';
 import kamigotchiStickers from '@/assets/kamigotchi/07-stickers.png';
 import { DialogCardDeckCarousel } from '@/components/ui/card-deck-carousel';
 import AboutDialog from '@/components/portfolio/AboutDialog.astro';
+import ProjectGallery from '@/components/portfolio/ProjectGallery.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import '@phosphor-icons/web/bold';
 import '@/styles/portfolio.css';
@@ -105,6 +106,7 @@ type Project = {
   discipline: string;
   tools?: (keyof typeof toolLogos)[];
   artwork?: Artwork[];
+  imageGallery?: boolean;
   video?: ProjectVideo;
   website?: string;
 };
@@ -136,6 +138,7 @@ const projects: Project[] = [
     discipline: 'Product design · Interface design',
     tools: ['Claude Code', 'Codex', 'Figma'],
     artwork: uploadedArtwork('banesco', 'Banesco'),
+    imageGallery: true,
   },
   {
     id: 'kamigotchi',
@@ -372,6 +375,7 @@ const projects: Project[] = [
     discipline: 'Product design · Interface design',
     tools: ['Claude Code', 'Codex', 'Figma'],
     artwork: uploadedArtwork('wallet', 'Wallet'),
+    imageGallery: true,
   },
 ];
 const visualProjectImageOptions = {
@@ -698,6 +702,8 @@ const decks = await Promise.all(
                 controls
                 playsinline
               ></video>
+            ) : p.imageGallery && p.artwork?.length ? (
+              <ProjectGallery title={p.title} artwork={p.artwork} />
             ) : p.artwork?.[0] ? (
               <Image {...visualProjectImageOptions} src={p.artwork[0].image} alt={p.artwork[0].alt} />
             ) : (
@@ -715,7 +721,7 @@ const decks = await Promise.all(
             {(p.kind === 'Concept' || p.kind === 'Experiment') && (
               <p class="visual-project-note">An independent design exploration.</p>
             )}
-            {p.artwork?.slice(1).map(({ image, alt }) => (
+            {!p.imageGallery && p.artwork?.slice(1).map(({ image, alt }) => (
               <Image {...visualProjectImageOptions} src={image} alt={alt} />
             ))}
           </section>
