@@ -134,6 +134,7 @@ const projects: Project[] = [
     summary: 'A mobile banking interface exploration.',
     detail: 'A mobile banking interface exploration for Banesco.',
     discipline: 'Product design · Interface design',
+    tools: ['Claude Code', 'Codex', 'Figma'],
     artwork: uploadedArtwork('banesco', 'Banesco'),
   },
   {
@@ -369,6 +370,7 @@ const projects: Project[] = [
     summary: 'A digital wallet interface exploration.',
     detail: 'A digital wallet interface exploring balances, activity, and currency conversion.',
     discipline: 'Product design · Interface design',
+    tools: ['Claude Code', 'Codex', 'Figma'],
     artwork: uploadedArtwork('wallet', 'Wallet'),
   },
 ];
@@ -626,96 +628,98 @@ const decks = await Promise.all(
       aria-labelledby={`title-${p.id}`}
     >
       <div class="visual-project-panel">
-        <header class="visual-project-header">
-          <button
-            type="button"
-            class="close-button visual-project-close"
-            data-close
-            aria-label="Close project"
-            autofocus
-          >
-            <i class="ph-bold ph-x" aria-hidden="true"></i>
-          </button>
-          <div class="visual-project-heading">
-            <div>
-              <p class="eyebrow">{p.discipline}</p>
-              <h2 id={`title-${p.id}`}>
-                {p.title}
-                {(p.kind === 'Concept' || p.kind === 'Experiment') && (
-                  <span class="project-tag">{p.kind}</span>
-                )}
-              </h2>
-            </div>
-            {p.website && (
-              <a
-                class="visual-project-website"
-                href={p.website}
-                target="_blank"
-                rel="noopener"
-              >
-                View Website <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
-              </a>
-            )}
-          </div>
-          {p.tools && p.tools.length > 0 && (
-            <ul class="visual-project-tools" role="list" aria-label="Tools used">
-              {p.tools.map((tool) => (
-                <li>
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/tools/${toolLogos[tool]}`}
-                    alt=""
-                    width="16"
-                    height="16"
-                  />
-                  <span>{tool}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </header>
-        <section class="visual-project-scroll" aria-label="Project details" tabindex="0">
-          {p.website ? (
-            <section class="visual-project-live-preview" aria-labelledby={`preview-${p.id}`}>
-              <h3 class="eyebrow" id={`preview-${p.id}`}>Live preview</h3>
-              <div class="visual-project-live-viewport">
-                <iframe
-                  data-project-website={p.website}
-                  title={`Live preview of the ${p.title} website`}
-                  loading="lazy"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                ></iframe>
+        <button
+          type="button"
+          class="close-button visual-project-close"
+          data-close
+          aria-label="Close project"
+          autofocus
+        >
+          <i class="ph-bold ph-x" aria-hidden="true"></i>
+        </button>
+        <div class="visual-project-scroll" role="region" aria-label="Project details" tabindex="0">
+          <header class="visual-project-header">
+            <div class="visual-project-heading">
+              <div>
+                <p class="eyebrow">{p.discipline}</p>
+                <h2 id={`title-${p.id}`}>
+                  {p.title}
+                  {(p.kind === 'Concept' || p.kind === 'Experiment') && (
+                    <span class="project-tag">{p.kind}</span>
+                  )}
+                </h2>
               </div>
-            </section>
-          ) : p.video ? (
-            <video
-              class="visual-project-artwork"
-              {...p.video}
-              aria-label={`Video preview of ${p.title}`}
-              preload="none"
-              controls
-              playsinline
-            ></video>
-          ) : p.artwork?.[0] ? (
-            <Image {...visualProjectImageOptions} src={p.artwork[0].image} alt={p.artwork[0].alt} />
-          ) : (
-            <div class="visual-project-placeholder" aria-hidden="true"></div>
-          )}
-          <p class:list={['visual-project-description', { 'visual-project-lead': p.overview || p.website }]}>
-            {p.detail}
-          </p>
-          {p.overview && (
-            <section class="visual-project-overview" aria-labelledby={`overview-${p.id}`}>
-              <h3 class="eyebrow" id={`overview-${p.id}`}>Overview</h3>
-              <p>{p.overview}</p>
-            </section>
-          )}
-          {(p.kind === 'Concept' || p.kind === 'Experiment') && (
-            <p class="visual-project-note">An independent design exploration.</p>
-          )}
-          {p.artwork?.slice(1).map(({ image, alt }) => (
-            <Image {...visualProjectImageOptions} src={image} alt={alt} />
-          ))}
-        </section>
+              {p.website && (
+                <a
+                  class="visual-project-website"
+                  href={p.website}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  View Website <i class="ph-bold ph-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              )}
+            </div>
+            {p.tools && p.tools.length > 0 && (
+              <ul class="visual-project-tools" role="list" aria-label="Tools used">
+                {p.tools.map((tool) => (
+                  <li>
+                    <img
+                      src={`${import.meta.env.BASE_URL}images/tools/${toolLogos[tool]}`}
+                      alt=""
+                      width="16"
+                      height="16"
+                    />
+                    <span>{tool}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </header>
+          <section class="visual-project-content" aria-label="Project images and description">
+            {p.website ? (
+              <section class="visual-project-live-preview" aria-labelledby={`preview-${p.id}`}>
+                <h3 class="eyebrow" id={`preview-${p.id}`}>Live preview</h3>
+                <div class="visual-project-live-viewport">
+                  <iframe
+                    data-project-website={p.website}
+                    title={`Live preview of the ${p.title} website`}
+                    loading="lazy"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                  ></iframe>
+                </div>
+              </section>
+            ) : p.video ? (
+              <video
+                class="visual-project-artwork"
+                {...p.video}
+                aria-label={`Video preview of ${p.title}`}
+                preload="none"
+                controls
+                playsinline
+              ></video>
+            ) : p.artwork?.[0] ? (
+              <Image {...visualProjectImageOptions} src={p.artwork[0].image} alt={p.artwork[0].alt} />
+            ) : (
+              <div class="visual-project-placeholder" aria-hidden="true"></div>
+            )}
+            <p class:list={['visual-project-description', { 'visual-project-lead': p.overview || p.website }]}>
+              {p.detail}
+            </p>
+            {p.overview && (
+              <section class="visual-project-overview" aria-labelledby={`overview-${p.id}`}>
+                <h3 class="eyebrow" id={`overview-${p.id}`}>Overview</h3>
+                <p>{p.overview}</p>
+              </section>
+            )}
+            {(p.kind === 'Concept' || p.kind === 'Experiment') && (
+              <p class="visual-project-note">An independent design exploration.</p>
+            )}
+            {p.artwork?.slice(1).map(({ image, alt }) => (
+              <Image {...visualProjectImageOptions} src={image} alt={alt} />
+            ))}
+          </section>
+        </div>
       </div>
     </dialog>
   ))}

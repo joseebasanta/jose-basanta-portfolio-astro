@@ -593,15 +593,18 @@ button.project-card:hover {
 }
 
 .visual-project-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.visual-project-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 16px;
-  flex: 1;
-  min-height: 0;
   padding: 0 var(--panel-padding) max(24px, env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .visual-project-scroll:focus-visible {
@@ -711,13 +714,13 @@ button.project-card:hover {
   }
 
   .visual-project-close {
-    position: static;
-    margin-inline-start: -10px;
-    margin-block-end: 8px;
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+    background: var(--color-surface);
   }
 
   .visual-project-header {
-    padding-block-start: max(16px, env(safe-area-inset-top));
+    padding-block-start: calc(max(16px, env(safe-area-inset-top)) + 52px);
   }
 
   .visual-project-header h2 {
