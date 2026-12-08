@@ -352,6 +352,14 @@ video.project-image {
   pointer-events: none;
 }
 
+.project-image-placeholder {
+  @apply text-label-sm;
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  color: var(--color-muted-foreground);
+}
+
 button.project-card {
   cursor: pointer;
 }

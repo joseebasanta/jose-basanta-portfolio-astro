@@ -109,17 +109,32 @@ type Project = {
   website?: string;
 };
 
+// New uploads are picked up on the next build; numeric filenames set their display order.
+const uploadedProjectImages = import.meta.glob<ImageMetadata>(
+  '/src/assets/{banesco,wallet}/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+function uploadedArtwork(projectId: 'banesco' | 'wallet', title: string): Artwork[] {
+  return Object.entries(uploadedProjectImages)
+    .filter(([path]) => path.startsWith(`/src/assets/${projectId}/`))
+    .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+    .map(([, image], index) => ({
+      image,
+      alt: `${title} mobile app interface — ${index === 0 ? 'project cover' : `view ${index + 1}`}.`,
+    }));
+}
+
 const projects: Project[] = [
   {
-    id: 'nimbus',
+    id: 'banesco',
     views: ['work'],
-    shape: 'tall',
-    title: 'Nimbus',
-    kind: 'Concept',
-    summary: 'A calmer way to see your money at a glance.',
-    detail:
-      'An exploration of a calmer way to see your money. A clear overview, thoughtful hierarchy, and a little breathing room turn everyday finances into something more approachable.',
+    shape: 'landscape',
+    title: 'Banesco',
+    kind: 'Mobile app',
+    summary: 'A mobile banking interface exploration.',
+    detail: 'A mobile banking interface exploration for Banesco.',
     discipline: 'Product design · Interface design',
+    artwork: uploadedArtwork('banesco', 'Banesco'),
   },
   {
     id: 'kamigotchi',
@@ -345,6 +360,17 @@ const projects: Project[] = [
       height: 776,
     },
   },
+  {
+    id: 'wallet',
+    views: ['work'],
+    shape: 'landscape',
+    title: 'Wallet',
+    kind: 'Mobile app',
+    summary: 'A digital wallet interface exploration.',
+    detail: 'A digital wallet interface exploring balances, activity, and currency conversion.',
+    discipline: 'Product design · Interface design',
+    artwork: uploadedArtwork('wallet', 'Wallet'),
+  },
 ];
 const visualProjectImageOptions = {
   class: 'visual-project-artwork',
@@ -364,7 +390,7 @@ const filters = [
 ];
 const columns = [
   {
-    projects: [projects[6], projects[1], projects[3], projects[5]],
+    projects: [projects[6], projects[7], projects[1], projects[3], projects[5]],
     deck: {
       id: 'untitled-exploration',
       title: 'Untitled Exploration',
@@ -556,12 +582,12 @@ const decks = await Promise.all(
                     playsinline
                     loop
                   ></video>
-                ) : project.artwork?.[0] && (
-                  <Image
-                    {...projectCoverImageOptions}
-                    src={project.artwork[0].image}
-                    alt=""
-                  />
+                ) : project.artwork?.[0] ? (
+                  <Image {...projectCoverImageOptions} src={project.artwork[0].image} alt="" />
+                ) : (
+                  <span class="project-image project-image-placeholder" aria-hidden="true">
+                    {project.title}
+                  </span>
                 )}
                 <span class="project-caption">
                   <span class="project-name">{project.title}</span>
