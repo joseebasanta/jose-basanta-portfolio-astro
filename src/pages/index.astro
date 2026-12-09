@@ -1008,33 +1008,37 @@ const decks = await Promise.all(
     highlight.currentTime = 0;
   };
 
-  const tabClickSound = new Audio(`${import.meta.env.BASE_URL}audio/tab-click.mp3`);
-  tabClickSound.preload = 'auto';
-  tabClickSound.volume = 0.35;
+  const clickSound = new Audio(`${import.meta.env.BASE_URL}audio/tab-click.mp3`);
+  clickSound.preload = 'auto';
+  clickSound.volume = 0.35;
 
-  const playTabClickSound = () => {
-    tabClickSound.currentTime = 0;
-    void tabClickSound.play().catch(() => {
-      // Audio availability must not interrupt tab navigation.
+  const playClickSound = () => {
+    clickSound.currentTime = 0;
+    void clickSound.play().catch(() => {
+      // Audio availability must not interrupt navigation or opening dialogs.
     });
   };
 
-  filters.forEach((link) => {
-    link.addEventListener('click', (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      )
-        return;
+  document
+    .querySelectorAll<HTMLElement>('[data-view], .about-trigger, .profile-links a')
+    .forEach((control) => {
+      control.addEventListener('click', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return;
 
-      playTabClickSound();
-      playGalleryHighlight(link);
+        playClickSound();
+        if (control instanceof HTMLAnchorElement && control.hasAttribute('data-view')) {
+          playGalleryHighlight(control);
+        }
+      });
     });
-  });
 
   const summaryPixelsPerSecond = 18;
   const summaryObserver = new ResizeObserver((entries) => {
