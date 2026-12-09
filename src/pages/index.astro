@@ -1001,6 +1001,17 @@ const decks = await Promise.all(
     highlight.currentTime = 0;
   };
 
+  const tabClickSound = new Audio(`${import.meta.env.BASE_URL}audio/tab-click.mp3`);
+  tabClickSound.preload = 'auto';
+  tabClickSound.volume = 0.35;
+
+  const playTabClickSound = () => {
+    tabClickSound.currentTime = 0;
+    void tabClickSound.play().catch(() => {
+      // Audio availability must not interrupt tab navigation.
+    });
+  };
+
   filters.forEach((link) => {
     link.addEventListener('click', (event) => {
       if (
@@ -1013,6 +1024,7 @@ const decks = await Promise.all(
       )
         return;
 
+      playTabClickSound();
       playGalleryHighlight(link);
     });
   });
