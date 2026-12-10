@@ -236,6 +236,9 @@ const { title, artwork, background } = Astro.props;
         if (event.pointerType === 'mouse' || event.pointerType === 'pen') void select(index);
       });
       button.addEventListener('focus', () => {
+        if (thumbnails.scrollWidth > thumbnails.clientWidth) {
+          button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
         focused = button.matches(':focus-visible') ? index : null;
         if (focused !== null) pointer = null;
         scheduleMagnification();
@@ -276,6 +279,7 @@ const { title, artwork, background } = Astro.props;
       active = 0;
       pointer = null;
       focused = null;
+      thumbnails.scrollLeft = 0;
       updateMagnification(true);
       renderSelection(true);
       if (status) status.textContent = '';
@@ -324,6 +328,8 @@ const { title, artwork, background } = Astro.props;
   .project-gallery-thumbnails {
     display: flex;
     align-items: flex-end;
+    overflow-x: auto;
+    scrollbar-width: thin;
     gap: 8px;
     height: 64px;
     padding: 12px 4px 4px;
