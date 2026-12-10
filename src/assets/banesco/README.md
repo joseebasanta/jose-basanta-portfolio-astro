@@ -2,9 +2,7 @@
 
 Sube aquí las ocho imágenes de Banesco como archivos individuales (no el montaje de referencia).
 
-La portada de la tarjeta en Selected Work usa `banesco-11.png`, separada de las ocho imágenes de la galería.
-
-1. `banesco-1.png`: primera imagen al abrir la ventana del proyecto.
+1. `banesco-1.png`: portada de la tarjeta en Selected Work y primera imagen al abrir la ventana del proyecto.
 2. `banesco-2.png`: segunda imagen.
 3. `banesco-3.png`: tercera imagen.
 4. `banesco-4.png`: cuarta imagen.

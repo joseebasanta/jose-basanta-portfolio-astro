@@ -105,7 +105,6 @@ type Project = {
   overview?: string;
   discipline: string;
   tools?: (keyof typeof toolLogos)[];
-  cover?: ImageMetadata;
   artwork?: Artwork[];
   imageGallery?: boolean;
   galleryBackground?: string;
@@ -118,10 +117,9 @@ const uploadedProjectImages = import.meta.glob<ImageMetadata>(
   '/src/assets/{banesco,wallet}/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
   { eager: true, import: 'default' },
 );
-const banescoCoverPath = '/src/assets/banesco/banesco-11.png';
 function uploadedArtwork(projectId: 'banesco' | 'wallet', title: string): Artwork[] {
   return Object.entries(uploadedProjectImages)
-    .filter(([path]) => path.startsWith(`/src/assets/${projectId}/`) && path !== banescoCoverPath)
+    .filter(([path]) => path.startsWith(`/src/assets/${projectId}/`))
     .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
     .map(([, image], index) => ({
       image,
@@ -140,7 +138,6 @@ const projects: Project[] = [
     detail: 'A mobile banking interface exploration for Banesco.',
     discipline: 'Product design · Interface design',
     tools: ['Claude Code', 'Codex', 'Figma'],
-    cover: uploadedProjectImages[banescoCoverPath],
     artwork: uploadedArtwork('banesco', 'Banesco'),
     imageGallery: true,
     galleryBackground: '#f2f6f5',
@@ -594,12 +591,8 @@ const decks = await Promise.all(
                     playsinline
                     loop
                   ></video>
-                ) : project.cover || project.artwork?.[0] ? (
-                  <Image
-                    {...projectCoverImageOptions}
-                    src={project.cover ?? project.artwork![0].image}
-                    alt=""
-                  />
+                ) : project.artwork?.[0] ? (
+                  <Image {...projectCoverImageOptions} src={project.artwork[0].image} alt="" />
                 ) : (
                   <span class="project-image project-image-placeholder" aria-hidden="true">
                     {project.title}
