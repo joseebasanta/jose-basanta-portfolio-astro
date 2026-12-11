@@ -121,7 +121,13 @@ const { title, artwork, background } = Astro.props;
       const row = thumbnails.getBoundingClientRect();
       const requiredWidth =
         width * (buttons.length + 1) + gap * (buttons.length - 1) + paddingLeft + paddingRight;
-      if ((!dialog || dialog.open) && finePointer.matches && row.width >= requiredWidth) {
+      if (
+        (!dialog || dialog.open) &&
+        finePointer.matches &&
+        !reducedMotion.matches &&
+        focused === null &&
+        row.width >= requiredWidth
+      ) {
         if (pointer) {
           const x = pointer.x - row.left;
           const y = pointer.y - row.top;
@@ -144,8 +150,6 @@ const { title, artwork, background } = Astro.props;
             else low = candidate;
           }
           next = growthAt((low + high) / 2, distanceY);
-        } else if (focused !== null) {
-          next = growthAt(paddingLeft + focused * (width + gap) + width / 2, 0);
         }
       }
       next.forEach((target, index) => {
@@ -181,7 +185,7 @@ const { title, artwork, background } = Astro.props;
               { opacity: [from, opacity] },
               {
                 duration: 0.16,
-                ease: [0.22, 1, 0.36, 1],
+                ease: [0.23, 1, 0.32, 1],
               },
             ),
           );
@@ -193,7 +197,7 @@ const { title, artwork, background } = Astro.props;
       paint();
     };
 
-    const select = async (index: number, announce = false) => {
+    const select = async (index: number, announce = false, instant = false) => {
       const request = ++generation;
       if (index !== active) {
         try {
@@ -203,7 +207,7 @@ const { title, artwork, background } = Astro.props;
         }
         if (request !== generation) return;
         active = index;
-        renderSelection();
+        renderSelection(instant);
       }
       if (announce && status) status.textContent = `Image ${index + 1} of ${images.length}`;
     };
@@ -241,15 +245,15 @@ const { title, artwork, background } = Astro.props;
         }
         focused = button.matches(':focus-visible') ? index : null;
         if (focused !== null) pointer = null;
-        scheduleMagnification();
-        void select(index, true);
+        updateMagnification(focused !== null);
+        void select(index, true, focused !== null);
       });
       button.addEventListener('blur', () => {
         if (focused === index) focused = null;
         scheduleMagnification();
       });
-      button.addEventListener('click', () => {
-        void select(index, true);
+      button.addEventListener('click', (event) => {
+        void select(index, true, event.detail === 0);
       });
       button.addEventListener('keydown', (event) => {
         let next: number;

@@ -231,6 +231,7 @@ const principles = [
   import { animate } from 'motion/mini';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const aboutDialog = document.querySelector<HTMLDialogElement>('#about-dialog');
 
   document.querySelectorAll<HTMLAnchorElement>('.about-experience').forEach((row) => {
@@ -248,24 +249,30 @@ const principles = [
     const update = () => {
       if (!aboutDialog?.open) return;
 
-      const active = hovered || row.matches(':focus-visible');
-      const duration = reducedMotion.matches ? 0 : 0.2;
+      const keyboardFocus = row.matches(':focus-visible');
+      const active = (hovered && finePointer.matches) || keyboardFocus;
+      const movement = !reducedMotion.matches && !keyboardFocus;
+      const duration = keyboardFocus ? 0 : 0.2;
+      animations.forEach((animation) => animation.stop());
+      if (!movement) {
+        position.style.transform = 'translateX(0px)';
+        icon.style.transform = 'translate(0px, 0px)';
+      }
 
       animations = [
         animate(row, { backgroundColor: active ? activeColor : restingColor }, { duration }),
         animate(
           position,
-          { transform: active ? `translateX(-${linkSpace})` : 'translateX(0px)' },
-          { duration, ease: [0.22, 1, 0.36, 1] },
+          { transform: active && movement ? `translateX(-${linkSpace})` : 'translateX(0px)' },
+          { duration: movement ? duration : 0, ease: [0.23, 1, 0.32, 1] },
         ),
         animate(
           icon,
           {
             opacity: active ? 1 : 0,
-            transform:
-              active || reducedMotion.matches ? 'translate(0px, 0px)' : 'translate(-4px, 4px)',
+            transform: active || !movement ? 'translate(0px, 0px)' : 'translate(-4px, 4px)',
           },
-          { duration, ease: [0.22, 1, 0.36, 1] },
+          { duration, ease: [0.23, 1, 0.32, 1] },
         ),
       ];
     };
@@ -281,6 +288,7 @@ const principles = [
     row.addEventListener('focus', update);
     row.addEventListener('blur', update);
     reducedMotion.addEventListener('change', update);
+    finePointer.addEventListener('change', update);
     // Stop interrupted animations before the dialog becomes hidden.
     aboutDialog?.addEventListener('beforetoggle', () => {
       hovered = false;
@@ -500,6 +508,16 @@ const principles = [
     color: var(--color-muted-foreground);
   }
 
+  .about-experience:focus-visible .about-experience-link-icon {
+    right: calc((var(--experience-row-inset) - 16px) / 2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-experience-link-icon {
+      right: calc((var(--experience-row-inset) - 16px) / 2);
+    }
+  }
+
   .about-section .about-principles-title {
     font-size: 1rem;
     font-weight: 400;
@@ -569,8 +587,8 @@ const principles = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .about-dialog[open] {
-      animation: about-enter 200ms ease-out;
+    .about-dialog[open]:not([data-instant]) {
+      animation: about-enter 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     @keyframes about-enter {
