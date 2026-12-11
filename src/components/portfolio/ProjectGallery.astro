@@ -359,6 +359,13 @@ const { title, artwork, background } = Astro.props;
     opacity: 1;
   }
 
+  .project-gallery-thumbnail:focus-visible {
+    /* Keep the ring inside the button so the scrolling viewport cannot clip it. */
+    position: relative;
+    z-index: 1;
+    outline-offset: -2px;
+  }
+
   .project-gallery-thumbnail img {
     display: block;
     width: 100%;

@@ -79,3 +79,21 @@ Before/after recordings and reduced-motion screenshots were captured in the Clou
 workspace under `/tmp/portfolio-motion-implementation/` for this review.
 
 No changes are merged into `main`. Review the test branch before promotion.
+
+## Focus-outline follow-up
+
+The thumbnail focus outline was 2 px wide with a 4 px outward offset, extending
+6 px beyond each button. The horizontal scrolling container has only 4 px of
+left/right/bottom padding, so it clipped the ring at its edges.
+
+The fix places the outline inside the thumbnail using a -2 px offset and raises
+the focused thumbnail above its siblings. Scrolling, thumbnail geometry, and hover
+motion are preserved.
+
+A regression check reproduced the clipping before the fix. All eight new checks
+passed afterward: Banesco and Wallet, desktop and mobile, with normal and reduced
+motion. They verify a visible, complete ring at the first and last thumbnails,
+including after keyboard navigation scrolls the last thumbnail into view.
+
+Before/after screenshots are saved at `/tmp/portfolio-focus-fix/before.png` and
+`/tmp/portfolio-focus-fix/after.png` in this Cloud workspace.

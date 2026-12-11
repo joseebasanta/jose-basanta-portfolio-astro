@@ -299,3 +299,53 @@ test.describe('reduced motion', () => {
     await expect(trigger).toBeFocused();
   });
 });
+
+for (const preference of ['no-preference', 'reduce'] as const) {
+  for (const project of ['banesco', 'wallet']) {
+    test(`focus ring stays inside the gallery edges: ${project}, ${preference}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: preference });
+      await page.locator(`[data-project="${project}"]`).click();
+      const dialog = page.locator(`#project-${project}`);
+      await settle(dialog.locator('.visual-project-panel'));
+      await page.keyboard.press('Tab');
+      const buttons = dialog.locator('[data-gallery-thumbnail]');
+      await buttons.first().focus();
+
+      for (const edge of ['first', 'last'] as const) {
+        if (edge === 'last') await page.keyboard.press('End');
+        const button = buttons[edge]();
+        await button.focus();
+        await expect(button).toBeFocused();
+        await expect.poll(() => button.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+        const ring = await button.evaluate((el) => {
+          const style = getComputedStyle(el);
+          const width = Number.parseFloat(style.outlineWidth);
+          const outset = Math.max(0, width + Number.parseFloat(style.outlineOffset));
+          const rect = el.getBoundingClientRect();
+          const row = el.closest('.project-gallery-thumbnails')!;
+          const clip = row.getBoundingClientRect();
+          return {
+            width,
+            style: style.outlineStyle,
+            left: rect.left - outset,
+            right: rect.right + outset,
+            top: rect.top - outset,
+            bottom: rect.bottom + outset,
+            clipLeft: clip.left + row.clientLeft,
+            clipRight: clip.left + row.clientLeft + row.clientWidth,
+            clipTop: clip.top + row.clientTop,
+            clipBottom: clip.top + row.clientTop + row.clientHeight,
+          };
+        });
+        expect(ring.width).toBeGreaterThan(0);
+        expect(ring.style).not.toBe('none');
+        expect(ring.left).toBeGreaterThanOrEqual(ring.clipLeft - 0.5);
+        expect(ring.right).toBeLessThanOrEqual(ring.clipRight + 0.5);
+        expect(ring.top).toBeGreaterThanOrEqual(ring.clipTop - 0.5);
+        expect(ring.bottom).toBeLessThanOrEqual(ring.clipBottom + 0.5);
+      }
+    });
+  }
+}
