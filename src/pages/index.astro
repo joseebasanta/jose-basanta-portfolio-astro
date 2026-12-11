@@ -102,6 +102,7 @@ type Project = {
   kind: string;
   summary: string;
   detail: string;
+  lead?: boolean;
   overview?: string;
   sections?: { title: string; body: string }[];
   discipline: string;
@@ -137,6 +138,7 @@ const projects: Project[] = [
     kind: 'Mobile app',
     summary: 'A mobile banking interface exploration.',
     detail: 'A mobile banking interface exploration for Banesco.',
+    lead: true,
     discipline: 'Product design · Interface design',
     tools: ['Claude Code', 'Codex', 'Figma'],
     artwork: uploadedArtwork('banesco', 'Banesco'),
@@ -735,7 +737,7 @@ const decks = await Promise.all(
             ) : (
               <div class="visual-project-placeholder" aria-hidden="true"></div>
             )}
-            <p class:list={['visual-project-description', { 'visual-project-lead': p.overview || p.website }]}>
+            <p class:list={['visual-project-description', { 'visual-project-lead': p.lead || p.overview || p.website }]}>
               {p.detail}
             </p>
             {p.sections && (
