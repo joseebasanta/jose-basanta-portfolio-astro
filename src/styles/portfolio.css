@@ -57,7 +57,9 @@
   justify-items: center;
   color: var(--color-accent-foreground);
   background: var(--color-accent);
-  transition: background-color 150ms ease-out, scale 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .contact-button:active {
@@ -76,7 +78,9 @@
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  transition: opacity 150ms ease-out, translate 180ms ease-out;
+  transition:
+    opacity 150ms ease-out,
+    translate 180ms ease-out;
 }
 
 .contact-confirmation {
@@ -124,12 +128,11 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: var(--contact-hover, 0);
-  transform: translate(
-      calc(-50% + var(--contact-preview-x, 0px)),
-      var(--contact-preview-y, 6px)
-    )
+  transform: translate(calc(-50% + var(--contact-preview-x, 0px)), var(--contact-preview-y, 6px))
     rotate(var(--contact-preview-angle, 0deg));
-  transition: opacity 150ms ease-out, transform 200ms ease-out;
+  transition:
+    opacity 150ms ease-out,
+    transform 200ms ease-out;
 }
 
 .contact-button[data-copied] .contact-preview {
@@ -204,8 +207,7 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .about-trigger:hover:not(:focus-visible) .about-portrait {
-    transform: translateX(calc(-50% + var(--preview-offset, 0px)))
-      rotate(var(--preview-tilt, 0deg));
+    transform: translateX(calc(-50% + var(--preview-offset, 0px))) rotate(var(--preview-tilt, 0deg));
   }
 
   .contact-button:hover:not(:focus-visible) .contact-preview {
@@ -259,43 +261,6 @@
 @media (forced-colors: active) {
   .gallery-nav a[aria-current] {
     color: CanvasText;
-  }
-}
-
-@supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .gallery-nav a[data-highlight] {
-      -webkit-text-fill-color: transparent;
-      background-color: currentColor;
-      background-image: linear-gradient(
-        110deg,
-        currentColor 35%,
-        var(--color-gray-0) 50%,
-        currentColor 75%
-      );
-      background-repeat: no-repeat;
-      background-size: 200% 100%;
-      background-clip: text;
-      animation: gallery-tab-highlight 700ms linear;
-    }
-  }
-}
-
-@keyframes gallery-tab-highlight {
-  from {
-    color: #858585;
-    background-position: 150% 0;
-  }
-
-  65% {
-    color: #858585;
-    background-position: -50% 0;
-    animation-timing-function: ease-out;
-  }
-
-  to {
-    color: var(--color-gray-0);
-    background-position: -50% 0;
   }
 }
 
@@ -762,18 +727,18 @@ button.project-card:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .visual-project-dialog::backdrop {
+  .visual-project-dialog:not([data-instant])::backdrop {
     opacity: 1;
-    transition: opacity 440ms ease-out;
+    transition: opacity 400ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 
-  .visual-project-dialog[data-closing]::backdrop {
+  .visual-project-dialog[data-closing]:not([data-instant])::backdrop {
     opacity: 0;
-    transition-duration: 320ms;
+    transition-duration: 200ms;
   }
 
   @starting-style {
-    .visual-project-dialog[open]::backdrop {
+    .visual-project-dialog[open]:not([data-instant])::backdrop {
       opacity: 0;
     }
   }
