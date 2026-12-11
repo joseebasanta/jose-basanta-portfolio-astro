@@ -704,6 +704,27 @@ button.project-card:hover {
   max-width: 72ch;
 }
 
+.visual-project-story {
+  display: grid;
+  gap: 32px;
+  padding-block: 24px 12px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.visual-project-story section {
+  display: grid;
+  gap: 12px;
+}
+
+.visual-project-story h3 {
+  @apply text-subheading-sm;
+}
+
+.visual-project-story p {
+  @apply text-paragraph-lg;
+  max-width: 72ch;
+}
+
 @media (max-width: 740px) {
   .visual-project-panel {
     --panel-padding: 16px;
@@ -731,7 +752,8 @@ button.project-card:hover {
     @apply text-paragraph-lg;
   }
 
-  .visual-project-overview p {
+  .visual-project-overview p,
+  .visual-project-story p {
     @apply text-paragraph-md;
   }
 }

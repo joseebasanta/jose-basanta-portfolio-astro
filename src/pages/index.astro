@@ -103,6 +103,7 @@ type Project = {
   summary: string;
   detail: string;
   overview?: string;
+  sections?: { title: string; body: string }[];
   discipline: string;
   tools?: (keyof typeof toolLogos)[];
   artwork?: Artwork[];
@@ -356,6 +357,24 @@ const projects: Project[] = [
     kind: 'Landing page',
     summary: intelliviaDescription,
     detail: intelliviaDescription,
+    sections: [
+      {
+        title: 'Process breakdown',
+        body: 'I began with team discovery and a benchmark of legal firms in Venezuela and nearby markets. I used Claude for SEO research and to explore the hero message, then developed the design in Figma. Claude Code and Codex helped bring the site to life, while ChatGPT helped refine the copy. I tested directions for the hero video loop with Higgsfield, Gemini, and Claude.',
+      },
+      {
+        title: 'Context',
+        body: 'Intellivia wanted to break out of the traditional “law firm box.” Legal websites often rely on dense descriptions of practice areas, leaving clients unsure which service fits their problem. Intellivia needed a clearer way to present its legal kits and advisory services.',
+      },
+      {
+        title: 'Approach',
+        body: 'We led with the problems clients need to solve. Each service explains what it does, what outcome to expect, and how to get in touch. Clear language and simple navigation position Intellivia as a partner for businesses building with technology.',
+      },
+      {
+        title: 'Outcome',
+        body: 'A website that helps visitors recognize their problem, understand the relevant legal service, and take a clear next step. It gives Intellivia a clearer way to present its offer and a better path from first visit to inquiry.',
+      },
+    ],
     discipline: 'Web design',
     tools: ['Claude Code', 'Codex', 'Figma', 'Higgsfield'],
     website: 'https://intellivia-web.vercel.app/',
@@ -719,6 +738,16 @@ const decks = await Promise.all(
             <p class:list={['visual-project-description', { 'visual-project-lead': p.overview || p.website }]}>
               {p.detail}
             </p>
+            {p.sections && (
+              <div class="visual-project-story">
+                {p.sections.map((section, index) => (
+                  <section aria-labelledby={`section-${p.id}-${index}`}>
+                    <h3 id={`section-${p.id}-${index}`}>{section.title}</h3>
+                    <p>{section.body}</p>
+                  </section>
+                ))}
+              </div>
+            )}
             {p.overview && (
               <section class="visual-project-overview" aria-labelledby={`overview-${p.id}`}>
                 <h3 class="eyebrow" id={`overview-${p.id}`}>Overview</h3>
