@@ -1,6 +1,6 @@
 # Animation review implementation plan
 
-Status: proposed; animation implementation has not started.
+Status: implemented on the test branch; awaiting user review before merging.
 
 Branch: `codex/animation-review-fixes`
 
@@ -9,8 +9,8 @@ Base: `origin/main` at `7cdfed9`.
 ## Goal
 
 Address the seven animation review findings on this branch, validate the result,
-and let the user review it before merging into `main`. This planning change only
-adds this document. The current layout, content, and animation code are unchanged.
+and let the user review it before merging into `main`. The implementation changes
+interaction behavior and keeps the portfolio content and layout intact.
 
 Use the installed Motion library for new or updated interaction animations, as
 required by `AGENTS.md`. Follow the timing, easing, keyboard, and reduced-motion
@@ -122,4 +122,5 @@ removes movement without losing selection, focus, or link usability.
 3. Remove filter shimmer and fix reduced-motion transforms.
 4. Add focused regression checks and record validation results.
 
-The next step after the user approves this plan is implementation on the test branch.
+Implementation and reproduction details are recorded in
+[animation-review-validation.md](animation-review-validation.md).
