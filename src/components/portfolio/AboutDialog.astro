@@ -603,9 +603,15 @@ const principles = [
     }
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 680px), (pointer: coarse) {
     .about-dialog {
-      width: calc(100% - 24px);
+      --about-max-height: min(
+        90dvh,
+        calc(100dvh - 112px - var(--safe-area-top) - var(--safe-area-bottom))
+      );
+      inset-block-start: calc(24px + var(--safe-area-top) - var(--safe-area-bottom));
+      inset-inline: var(--safe-area-left) var(--safe-area-right);
+      width: calc(100% - 24px - var(--safe-area-left) - var(--safe-area-right));
       border-radius: 18px;
     }
 
@@ -613,7 +619,9 @@ const principles = [
       top: -56px;
       right: 0;
     }
+  }
 
+  @media (max-width: 680px) {
     .about-content {
       padding: 72px 24px 32px;
     }

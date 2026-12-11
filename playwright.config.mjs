@@ -13,7 +13,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 1000 } } },
+    {
+      name: 'desktop',
+      testIgnore: '**/mobile-native.spec.ts',
+      use: { viewport: { width: 1440, height: 1000 } },
+    },
     {
       name: 'mobile',
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },

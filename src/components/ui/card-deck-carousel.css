@@ -4,14 +4,19 @@
   background: var(--color-background);
 }
 
+.visual-project-panel.card-deck-panel {
+  padding-inline: 0;
+}
+
 .card-deck {
+  --deck-gap: clamp(28px, 5dvh, 52px);
   --deck-width: min(78vw, 440px, 49.6dvh);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(28px, 5dvh, 52px);
+  gap: var(--deck-gap);
   width: 100%;
   height: 100dvh;
   overflow: hidden;
@@ -28,7 +33,9 @@
   flex: none;
   width: var(--deck-width);
   aspect-ratio: 4 / 5;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   user-select: none;
 }
 
@@ -62,6 +69,7 @@
   object-fit: cover;
   object-position: center;
   pointer-events: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -103,7 +111,14 @@
   cursor: pointer;
 }
 
-.card-deck-controls button:hover {
+@media (hover: hover) and (pointer: fine) {
+  .card-deck-controls button:hover {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+}
+
+.card-deck-controls button:active {
   background: var(--color-foreground);
   color: var(--color-background);
 }
@@ -113,11 +128,18 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 740px) {
-  .card-deck-panel .card-deck-close {
-    position: absolute;
-    top: max(16px, env(safe-area-inset-top));
-    right: 16px;
-    margin: 0;
+@media (max-width: 740px), (pointer: coarse) {
+  .card-deck {
+    /* Reserve close-button space, stack peek, navigation, and safe areas in landscape. */
+    --deck-width: min(
+      78vw,
+      440px,
+      calc(
+        (100dvh - 140px - var(--deck-gap) - var(--safe-area-top) - var(--safe-area-bottom)) / 1.25
+      ),
+      calc(100vw - 32px - var(--safe-area-left) - var(--safe-area-right))
+    );
+    padding: calc(72px + var(--safe-area-top)) calc(16px + var(--safe-area-right))
+      calc(24px + var(--safe-area-bottom)) calc(16px + var(--safe-area-left));
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 
 interface MagneticButtonProps {
@@ -22,8 +22,13 @@ export default function MagneticButton({ children, href, class: className }: Mag
     return () => query.removeEventListener('change', onChange);
   }, []);
 
-  function handleMouseMove(event: MouseEvent<HTMLElement>) {
-    if (prefersReducedMotion) return;
+  function handlePointerMove(event: PointerEvent<HTMLElement>) {
+    if (
+      prefersReducedMotion ||
+      event.pointerType === 'touch' ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    )
+      return;
     const bounds = event.currentTarget.getBoundingClientRect();
     setOffset({
       x: (event.clientX - bounds.left - bounds.width / 2) * STRENGTH,
@@ -43,8 +48,8 @@ export default function MagneticButton({ children, href, class: className }: Mag
     .join(' ');
 
   const sharedProps = {
-    onMouseMove: handleMouseMove,
-    onMouseLeave: handleMouseLeave,
+    onPointerMove: handlePointerMove,
+    onPointerLeave: handleMouseLeave,
     animate: { x: offset.x, y: offset.y },
     transition: prefersReducedMotion
       ? { duration: 0 }

@@ -237,7 +237,8 @@ const { title, artwork, background } = Astro.props;
     buttons.forEach((button, index) => {
       // Selection follows the actual thumbnail hit area; proximity only affects size.
       button.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse' || event.pointerType === 'pen') void select(index);
+        if (finePointer.matches && (event.pointerType === 'mouse' || event.pointerType === 'pen'))
+          void select(index);
       });
       button.addEventListener('focus', () => {
         if (thumbnails.scrollWidth > thumbnails.clientWidth) {
@@ -333,6 +334,8 @@ const { title, artwork, background } = Astro.props;
     display: flex;
     align-items: flex-end;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 4px;
     scrollbar-width: thin;
     gap: 8px;
     height: 64px;
@@ -364,6 +367,10 @@ const { title, artwork, background } = Astro.props;
     position: relative;
     z-index: 1;
     outline-offset: -2px;
+  }
+
+  .project-gallery-thumbnail:active {
+    border-color: var(--color-focus);
   }
 
   .project-gallery-thumbnail img {

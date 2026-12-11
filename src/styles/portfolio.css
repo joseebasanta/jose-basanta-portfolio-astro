@@ -1,5 +1,35 @@
 @reference './global.css';
 
+@media (hover: hover) and (pointer: fine) {
+  .profile-actions .about-trigger:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .profile-links a:hover {
+    color: var(--color-foreground);
+  }
+
+  .gallery-nav a:hover {
+    color: var(--color-foreground);
+  }
+
+  button.project-card:hover {
+    border-color: var(--color-gray-500);
+  }
+
+  .close-button:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .visual-project-website:hover {
+    background: var(--color-gray-0);
+  }
+
+  .primary-button:hover {
+    background: var(--color-gray-600);
+  }
+}
+
 .studio-shell {
   display: grid;
   grid-template-columns: minmax(240px, 26%) minmax(0, 1fr);
@@ -45,10 +75,6 @@
   padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
-}
-
-.profile-actions .about-trigger:hover {
-  background: var(--color-surface-hover);
 }
 
 .profile-actions .contact-button {
@@ -225,10 +251,6 @@
   color: var(--color-muted-foreground);
 }
 
-.profile-links a:hover {
-  color: var(--color-foreground);
-}
-
 .profile-links i {
   font-size: 11px;
 }
@@ -248,10 +270,6 @@
   align-items: center;
   min-height: 36px;
   color: var(--color-muted-foreground);
-}
-
-.gallery-nav a:hover {
-  color: var(--color-foreground);
 }
 
 .gallery-nav a[aria-current] {
@@ -327,10 +345,6 @@ video.project-image {
 
 button.project-card {
   cursor: pointer;
-}
-
-button.project-card:hover {
-  border-color: var(--color-gray-500);
 }
 
 .project-caption {
@@ -431,6 +445,11 @@ button.project-card:hover {
 .dialog-open {
   overflow: hidden;
 }
+
+.dialog-open,
+.dialog-open body {
+  overscroll-behavior: none;
+}
 .close-button {
   position: absolute;
   top: 14px;
@@ -446,9 +465,6 @@ button.project-card:hover {
   background: var(--color-surface);
   color: var(--color-foreground);
   border: 1px solid var(--color-gray-600);
-}
-.close-button:hover {
-  background: var(--color-surface-hover);
 }
 .visual-project-dialog {
   position: fixed;
@@ -526,10 +542,6 @@ button.project-card:hover {
   background: var(--color-accent);
 }
 
-.visual-project-website:hover {
-  background: var(--color-gray-0);
-}
-
 .visual-project-tools {
   display: flex;
   flex-wrap: wrap;
@@ -569,7 +581,7 @@ button.project-card:hover {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 16px;
-  padding: 0 var(--panel-padding) max(24px, env(safe-area-inset-bottom));
+  padding: 0 var(--panel-padding) calc(24px + var(--safe-area-bottom));
 }
 
 .visual-project-scroll:focus-visible {
@@ -693,23 +705,24 @@ button.project-card:hover {
   color: var(--color-gray-0);
 }
 
-@media (max-width: 740px) {
+@media (max-width: 740px), (pointer: coarse) {
   .visual-project-panel {
     --panel-padding: 16px;
     --panel-slide-distance: 100%;
+    padding-inline: var(--safe-area-left) var(--safe-area-right);
     width: 100%;
     border: 0;
     border-radius: 0;
   }
 
   .visual-project-close {
-    top: max(16px, env(safe-area-inset-top));
-    right: 16px;
+    top: calc(16px + var(--safe-area-top));
+    right: calc(16px + var(--safe-area-right));
     background: var(--color-surface);
   }
 
   .visual-project-header {
-    padding-block-start: calc(max(16px, env(safe-area-inset-top)) + 52px);
+    padding-block-start: calc(68px + var(--safe-area-top));
   }
 
   .visual-project-header h2 {
@@ -786,9 +799,6 @@ button.project-card:hover {
   @apply text-label-sm;
   margin-top: 10px;
 }
-.primary-button:hover {
-  background: var(--color-gray-600);
-}
 .skip-link {
   position: fixed;
   z-index: 10;
@@ -853,5 +863,27 @@ button.project-card:hover {
 
   .project-stack {
     display: contents;
+  }
+}
+
+@media (pointer: coarse) {
+  .gallery-nav a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .profile-links a,
+  .visual-project-website {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 }

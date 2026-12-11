@@ -20,7 +20,14 @@ const ogImageURL = new URL(image, Astro.site);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="dark" />
+    <!-- The portfolio keeps its dark background in both system color schemes. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#101010" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101010" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
     <link rel="canonical" href={canonicalURL} />
