@@ -29,6 +29,7 @@
   width: var(--deck-width);
   aspect-ratio: 4 / 5;
   touch-action: pan-y;
+  user-select: none;
 }
 
 .card-deck-print {
@@ -40,29 +41,18 @@
   box-shadow:
     0 1px 2px rgb(0 0 0 / 8%),
     0 30px 60px -30px rgb(0 0 0 / 45%);
-  transition:
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.4s ease,
-    filter 0.4s ease;
 }
 
 .card-deck-print[data-top] {
   cursor: grab;
 }
 
+.card-deck-print:not([data-top]) {
+  pointer-events: none;
+}
+
 .card-deck-print[data-motion='drag'] {
   cursor: grabbing;
-}
-
-.card-deck-print[data-motion='drag'],
-.card-deck-print[data-motion='snap'] {
-  transition: none;
-}
-
-.card-deck-print[data-motion='fly'] {
-  transition:
-    transform 0.45s cubic-bezier(0.3, 0.5, 0.3, 1),
-    opacity 0.45s ease;
 }
 
 .card-deck-print img {
@@ -129,12 +119,5 @@
     top: max(16px, env(safe-area-inset-top));
     right: 16px;
     margin: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-deck-print,
-  .card-deck-print[data-motion='fly'] {
-    transition: none;
   }
 }
