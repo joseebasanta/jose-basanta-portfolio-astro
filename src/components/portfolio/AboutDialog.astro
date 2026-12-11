@@ -52,7 +52,7 @@ const workExperience = [
   },
   {
     company: 'Invisible Garden Foundation',
-    role: 'Web Designer, Event Producer',
+    role: 'Web Designer',
     period: 'Jun 2025 – Dec 2025',
     yearRange: '2025',
     logo: '/images/experience/invisible-garden.webp',
@@ -60,7 +60,7 @@ const workExperience = [
   },
   {
     company: '2077 Collective',
-    role: 'Graphic Designer',
+    role: 'Web Designer',
     period: 'Aug 2024 – Nov 2024',
     yearRange: '2024',
     logo: '/images/experience/2077-collective.webp',
@@ -306,7 +306,7 @@ const principles = [
   .about-dialog {
     --about-max-height: min(90dvh, calc(100dvh - 112px));
     inset-block-start: 24px;
-    width: min(1050px, calc(100% - 48px));
+    width: min(1050px, calc(100% - 160px));
     max-width: 1050px;
     max-height: var(--about-max-height);
     overflow: visible;
@@ -314,7 +314,7 @@ const principles = [
 
   .about-dialog > .close-button {
     top: 16px;
-    right: 16px;
+    right: -60px;
     width: 44px;
     height: 44px;
   }
@@ -589,6 +589,11 @@ const principles = [
     .about-dialog {
       width: calc(100% - 24px);
       border-radius: 18px;
+    }
+
+    .about-dialog > .close-button {
+      top: -56px;
+      right: 0;
     }
 
     .about-content {
