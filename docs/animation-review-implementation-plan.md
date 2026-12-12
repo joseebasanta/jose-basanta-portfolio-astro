@@ -1,6 +1,6 @@
 # Animation review implementation plan
 
-Status: implemented on the test branch; awaiting user review before merging.
+Status: implemented and validated; the user has approved promotion to `main`.
 
 Branch: `codex/animation-review-fixes`
 

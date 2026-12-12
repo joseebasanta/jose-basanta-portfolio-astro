@@ -78,7 +78,7 @@ automated checks. A physical phone remains useful for judging gesture feel.
 Before/after recordings and reduced-motion screenshots were captured in the Cloud
 workspace under `/tmp/portfolio-motion-implementation/` for this review.
 
-No changes are merged into `main`. Review the test branch before promotion.
+These results were recorded on the test branch. The user has approved promotion to `main`.
 
 ## Focus-outline follow-up
 

@@ -1,6 +1,6 @@
 # Mobile-native improvements
 
-Branch: `codex/animation-review-fixes`. No changes are merged into `main`.
+Validated on `codex/animation-review-fixes`; the user has approved promotion to `main`.
 
 ## Results
 

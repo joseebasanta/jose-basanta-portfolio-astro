@@ -1,6 +1,6 @@
 # About panel polish
 
-Branch: `codex/animation-review-fixes`. The changes remain separate from `main`.
+Validated on `codex/animation-review-fixes`; the user has approved promotion to `main`.
 
 ## Design decisions
 
