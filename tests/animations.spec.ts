@@ -281,13 +281,13 @@ test.describe('reduced motion', () => {
     await row.hover();
     await expect
       .poll(() => text.evaluate((el) => getComputedStyle(el).transform))
-      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     const after = await text.boundingBox();
     expect(after!.x).toBeCloseTo(before!.x, 1);
     await row.focus();
     await expect
       .poll(() => text.evaluate((el) => getComputedStyle(el).transform))
-      .toBe('matrix(1, 0, 0, 1, 0, 0)');
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
     const close = dialog.locator('[data-close]');
     const panel = await dialog.boundingBox();
     const button = await close.boundingBox();
