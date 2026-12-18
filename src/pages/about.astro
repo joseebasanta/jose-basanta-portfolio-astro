@@ -108,13 +108,13 @@ const principles = [
   title="About"
   description="Jose Basanta is a product designer with a background in engineering and graphic design, working across web platforms, mobile apps, and design systems."
 >
+  <nav class="about-topbar" aria-label="Back to portfolio">
+    <a class="about-back" href="/" aria-label="Back to work">
+      <i class="ph-bold ph-arrow-left" aria-hidden="true"></i>
+      Back
+    </a>
+  </nav>
   <main class="about-page">
-    <nav class="about-topbar" aria-label="Back to portfolio">
-      <a class="about-back" href="/">
-        <i class="ph-bold ph-arrow-left" aria-hidden="true"></i>
-        Back to work
-      </a>
-    </nav>
     <article class="about-content">
       <section class="about-intro" aria-labelledby="about-title">
         <div class="about-bio">
@@ -304,11 +304,11 @@ const principles = [
     --about-gutter: clamp(24px, 6vw, 56px);
     width: min(100%, 1162px);
     margin-inline: auto;
-    padding: 24px var(--about-gutter) 80px;
+    padding: 56px var(--about-gutter) 80px;
   }
 
   .about-topbar {
-    margin-bottom: 40px;
+    padding: 16px;
   }
 
   .about-back {
@@ -316,12 +316,11 @@ const principles = [
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 8px 16px 8px 12px;
-    border: 1px solid var(--color-border);
+    padding: 8px 18px 8px 14px;
     border-radius: 999px;
     color: var(--color-foreground);
     background: var(--color-surface-strong);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.4;
     text-decoration: none;
@@ -614,7 +613,7 @@ const principles = [
     }
 
     .about-topbar {
-      margin-bottom: 24px;
+      padding: 12px;
     }
 
     .about-section {
