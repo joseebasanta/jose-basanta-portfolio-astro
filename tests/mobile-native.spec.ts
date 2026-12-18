@@ -15,7 +15,11 @@ const touchDrag = async (page: Page, x: number, y: number, dx: number, dy = 0) =
   const session = await page.context().newCDPSession(page);
   const frame = 1000 / 60;
   const start = Date.now() / 1000;
-  const touch = (type: string, ms: number, point?: { x: number; y: number }) =>
+  const touch = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd',
+    ms: number,
+    point?: { x: number; y: number },
+  ) =>
     session.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: point ? [point] : [],
