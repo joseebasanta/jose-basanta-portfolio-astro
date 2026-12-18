@@ -51,8 +51,12 @@
 
   /* Scale from the design reference, using Geist. Small label and paragraph
      tracking stays neutral until the reference value can be read clearly. */
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans:
+    'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-display:
+    'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
 
   --text-title-h1: 3.5rem;
   --text-title-h1--line-height: 4rem;
