@@ -103,3 +103,21 @@ test('About text stays selectable while the back link does not', async ({ page }
   ).not.toBe('none');
   await expect(page.locator('.about-back')).toHaveCSS('user-select', 'none');
 });
+
+test('Back returns to the home page where the visitor left it', async ({ page }) => {
+  await page.goto('/#visual-craft');
+  await page.locator('a.about-trigger').scrollIntoViewIfNeeded();
+  const scroll = await page.evaluate(() => scrollY);
+  await page.locator('a.about-trigger').click();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.getByRole('link', { name: 'Back to work' }).click();
+  await expect(page).toHaveURL(/\/#visual-craft$/);
+  await expect(page.locator('[data-view="visual-craft"]')).toHaveAttribute('aria-current', 'true');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
+});
+
+test('Back opens the home page when About was opened directly', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('link', { name: 'Back to work' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});

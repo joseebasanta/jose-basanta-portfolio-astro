@@ -109,7 +109,7 @@ const principles = [
   description="Jose Basanta is a product designer with a background in engineering and graphic design, working across web platforms, mobile apps, and design systems."
 >
   <nav class="about-topbar" aria-label="Back to portfolio">
-    <a class="about-back" href="/" aria-label="Back to work">
+    <a class="about-back" href="/" aria-label="Back to work" data-astro-prefetch="viewport">
       <svg
         class="about-back-icon"
         viewBox="0 0 256 256"
@@ -259,6 +259,17 @@ const principles = [
 <script>
   import { hover } from 'motion';
   import { animate } from 'motion/mini';
+
+  // Back behaves like the browser's back button when the visitor came from the home page,
+  // so they return to the same scroll position and filter instead of a fresh page.
+  document.querySelector<HTMLAnchorElement>('.about-back')?.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const from = document.referrer ? new URL(document.referrer) : null;
+    if (from?.origin !== location.origin || from.pathname !== '/' || history.length < 2) return;
+    event.preventDefault();
+    history.back();
+  });
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -463,6 +474,9 @@ const principles = [
     color: inherit;
     background: var(--color-surface-strong);
     text-decoration: none;
+    /* Rows are links: a long press shouldn't start selecting their labels. */
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .about-experience:focus-visible {

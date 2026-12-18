@@ -525,7 +525,7 @@ const decks = await Promise.all(
           how things look, but even more about how they work and how easily people can use them.
         </p>
         <div class="profile-actions">
-          <a class="about-trigger" href="/about">
+          <a class="about-trigger" href="/about" data-astro-prefetch="viewport">
             About me
             {profilePhoto && (
               <span class="about-portrait" aria-hidden="true">
