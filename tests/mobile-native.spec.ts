@@ -36,7 +36,7 @@ test('mobile metadata keeps zoom available and browser chrome matches the dark p
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 16, 16)');
   }
   await expect(page.locator('html')).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('button.about-trigger')).toHaveCSS('user-select', 'none');
+  await expect(page.locator('a.about-trigger')).toHaveCSS('user-select', 'none');
   expect(
     await page.locator('.profile-bio').evaluate((el) => getComputedStyle(el).userSelect),
   ).not.toBe('none');
@@ -46,13 +46,15 @@ test('touch controls have comfortable targets and immediate press feedback witho
   page,
 }) => {
   for (const element of await page
-    .locator('.profile-actions button, .gallery-nav a, .profile-links a')
+    .locator(
+      '.profile-actions button, .profile-actions .about-trigger, .gallery-nav a, .profile-links a',
+    )
     .all()) {
     const box = (await element.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
-  const about = page.locator('button.about-trigger');
+  const about = page.locator('a.about-trigger');
   const background = await about.evaluate((el) => getComputedStyle(el).backgroundColor);
   await about.hover();
   await expect(about).toHaveCSS('background-color', background);
@@ -61,12 +63,14 @@ test('touch controls have comfortable targets and immediate press feedback witho
   await page.mouse.down();
   await expect(about).toHaveCSS('opacity', '0.7');
   await page.mouse.up();
-  await expect(page.locator('#about-dialog')).toHaveAttribute('open');
-  await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
-  await page.locator('#about-dialog [data-close]').tap();
-  await expect(page.locator('#about-dialog')).not.toHaveAttribute('open');
-  await expect(about).toHaveCSS('background-color', background);
-  await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'auto');
+  await expect(page).toHaveURL(/\/about$/);
+  const back = page.locator('.about-back');
+  const backBox = (await back.boundingBox())!;
+  expect(backBox.width).toBeGreaterThanOrEqual(44);
+  expect(backBox.height).toBeGreaterThanOrEqual(44);
+  await back.tap();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('a.about-trigger')).toHaveCSS('background-color', background);
 });
 
 test('safe-area layouts keep close buttons and carousel controls reachable in both orientations', async ({
@@ -85,14 +89,6 @@ test('safe-area layouts keep close buttons and carousel controls reachable in bo
         document.documentElement.style.setProperty(`--safe-area-${edge}`, `${insets[edge]}px`);
       }
     }, viewport);
-    await page.locator('[data-open="about-dialog"]').tap();
-    const about = page.locator('#about-dialog');
-    const aboutClose = (await about.locator('[data-close]').boundingBox())!;
-    expect(aboutClose.y).toBeGreaterThanOrEqual(viewport.top);
-    expect(aboutClose.x).toBeGreaterThanOrEqual(viewport.left);
-    expect(aboutClose.x + aboutClose.width).toBeLessThanOrEqual(viewport.width - viewport.right);
-    expect(aboutClose.y + aboutClose.height).toBeLessThanOrEqual(viewport.height - viewport.bottom);
-    await about.locator('[data-close]').tap();
     await page.locator('[data-view="visual-craft"]').tap();
     await page.locator('[data-project="abstract-forms"]').tap();
     const dialog = page.locator('#project-abstract-forms');
@@ -191,4 +187,31 @@ test('touch input does not leave the magnetic demo displaced', async ({ page }) 
   await expect
     .poll(() => button.evaluate((el) => getComputedStyle(el).transform))
     .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+});
+
+test('About page keeps its back link and content inside the safe area in both orientations', async ({
+  page,
+}) => {
+  await page.goto('/about');
+  for (const viewport of [
+    { width: 390, height: 844, top: 47, right: 0, bottom: 34, left: 0 },
+    { width: 844, height: 390, top: 0, right: 44, bottom: 21, left: 44 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate((insets) => {
+      for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+        document.documentElement.style.setProperty(`--safe-area-${edge}`, `${insets[edge]}px`);
+      }
+      scrollTo(0, 0);
+    }, viewport);
+    const back = (await page.locator('.about-back').boundingBox())!;
+    expect(back.y).toBeGreaterThanOrEqual(viewport.top);
+    expect(back.x).toBeGreaterThanOrEqual(viewport.left);
+    const title = (await page.locator('#about-title').boundingBox())!;
+    expect(title.x).toBeGreaterThanOrEqual(viewport.left);
+    expect(title.x + title.width).toBeLessThanOrEqual(viewport.width - viewport.right);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
 });

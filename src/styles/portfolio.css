@@ -67,7 +67,8 @@
   margin-top: 22px;
 }
 
-.profile-actions button {
+.profile-actions button,
+.profile-actions .about-trigger {
   @apply text-label-sm;
   display: inline-flex;
   align-items: center;
@@ -182,7 +183,12 @@
 
 .about-trigger {
   position: relative;
+  color: inherit;
   background: var(--color-surface-strong);
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .about-portrait {
@@ -425,23 +431,6 @@ button.project-card {
   color: var(--color-muted-foreground);
 }
 
-.studio-dialog {
-  margin: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 23px;
-  color: var(--color-foreground);
-  background: var(--color-surface);
-  padding: 0;
-  max-height: 90dvh;
-  width: min(800px, calc(100% - 36px));
-  max-width: 800px;
-  box-shadow: 0 25px 100px color-mix(in srgb, var(--color-gray-950) 55%, transparent);
-  overscroll-behavior: contain;
-}
-.studio-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-gray-950) 70%, transparent);
-  backdrop-filter: blur(8px);
-}
 .dialog-open {
   overflow: hidden;
 }
@@ -867,6 +856,10 @@ button.project-card {
 }
 
 @media (pointer: coarse) {
+  .profile-actions .about-trigger {
+    min-height: 44px;
+  }
+
   .gallery-nav a {
     min-width: 44px;
     min-height: 44px;
