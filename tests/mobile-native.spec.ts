@@ -8,16 +8,26 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.goto('/');
 });
 
+// Moves at finger speed (one step per 60 Hz frame) and rests before lifting. A burst of
+// timestamp-identical moves reads as an extreme fling, and Chrome then spends the next
+// tap stopping that fling instead of clicking, which a real swipe does not do.
 const touchDrag = async (page: Page, x: number, y: number, dx: number, dy = 0) => {
   const session = await page.context().newCDPSession(page);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let step = 1; step <= 4; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: x + (dx * step) / 4, y: y + (dy * step) / 4 }],
+  const frame = 1000 / 60;
+  const start = Date.now() / 1000;
+  const touch = (type: string, ms: number, point?: { x: number; y: number }) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: point ? [point] : [],
+      timestamp: start + ms / 1000,
     });
+  await touch('touchStart', 0, { x, y });
+  for (let step = 1; step <= 4; step++) {
+    await touch('touchMove', step * frame, { x: x + (dx * step) / 4, y: y + (dy * step) / 4 });
   }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const end = { x: x + dx, y: y + dy };
+  await touch('touchMove', 12 * frame, end);
+  await touch('touchEnd', 13 * frame);
   await session.detach();
 };
 
