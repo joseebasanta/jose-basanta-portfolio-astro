@@ -1,6 +1,29 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Local fonts resized to Geist's metrics, so text keeps its line breaks when Geist swaps
+   in. Ascent and descent come from geist-latin-wght-normal.woff2 (Capsize). size-adjust is
+   calibrated to this site's regular-weight paragraphs, where Geist runs 2.78% wider than
+   Arial; Capsize's generic average overshoots that and rewraps lines. Roboto is scaled by
+   the same correction. Liberation Sans shares Arial's metrics. */
+@font-face {
+  font-family: 'Geist Fallback Arial';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  ascent-override: 97.78%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+  size-adjust: 102.78%;
+}
+
+@font-face {
+  font-family: 'Geist Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 97.57%;
+  descent-override: 28.64%;
+  line-gap-override: 0%;
+  size-adjust: 103%;
+}
+
 @layer base {
   html {
     --safe-area-top: env(safe-area-inset-top, 0px);

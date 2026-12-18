@@ -22,8 +22,6 @@ run the production build (including Astro checks), and publish `dist/`.
     for lightweight, JS-framework-free animation.
   - **React**, via `@astrojs/react` + `motion/react`, for interactive islands that need
     local state (e.g. mouse tracking).
-- **[@astrojs/mdx](https://docs.astro.build/en/guides/integrations-guide/mdx/)** — case
-  studies are an Astro Content Collection, written in MDX.
 - **npm** as the package manager. (pnpm would save disk/install time via its shared store,
   but isn't worth the extra tool for a single-maintainer portfolio repo — every static host
   auto-detects npm with zero config.)
@@ -36,21 +34,13 @@ it's set — nothing depends on JS running to become visible.
 ```text
 src/
 ├── components/
-│   ├── ui/          # Static, dependency-free primitives (Button, Container)
-│   ├── sections/    # Page sections (Header, Footer, Hero, ProjectCard)
-│   └── motion/      # Animation components — Reveal, ScrollProgress (vanilla),
-│                     # MagneticButton (React island)
-├── content/
-│   └── projects/    # One .mdx file per case study (see "Adding a case study" below)
-├── content.config.ts # Content Collection schema for `projects`
+│   ├── portfolio/   # Project gallery for the home page
+│   └── ui/          # Card deck carousel (React island)
 ├── layouts/
 │   └── BaseLayout.astro  # <head>, meta tags, SEO, Open Graph/Twitter cards
 ├── pages/
-│   ├── index.astro       # Hero + featured work grid
-│   ├── about.astro
-│   ├── playground.astro  # Live demo of every motion primitive
-│   └── work/
-│       └── [slug].astro  # Case study template, one route per collection entry
+│   ├── index.astro       # Profile, project gallery and project dialogs
+│   └── about.astro       # About page: bio, experience, principles, gallery
 └── styles/
     ├── tokens.css   # Design tokens as CSS variables, wired into Tailwind via @theme
     └── global.css   # @import "tailwindcss", base layer, reduced-motion safety net
@@ -73,35 +63,6 @@ Import alias: `@/*` resolves to `src/*` (see `tsconfig.json`).
 | `npm run format`       | Format with Prettier                               |
 | `npm run format:check` | Check formatting without writing                   |
 
-## Adding a new case study
-
-1. Create `src/content/projects/your-project-slug.mdx`.
-2. Add a cover image next to it (e.g. `./cover.jpg`) and fill in the frontmatter:
-
-   ```md
-   ---
-   title: 'Project name'
-   client: 'Client name'
-   role: 'Your role'
-   year: 2026
-   tags: ['Tag one', 'Tag two']
-   cover: './cover.jpg'
-   summary: 'One or two sentences — shown on the project card and as the page description.'
-   featured: true
-   order: 2
-   ---
-   ```
-
-   - `cover` is validated and optimized by Astro's image pipeline — it must point at a real
-     image file relative to the `.mdx` file.
-   - `featured` controls whether it shows on the homepage; `order` controls sort position
-     among featured projects (lower first).
-
-3. Write the case study body in Markdown/MDX below the frontmatter.
-4. It's live at `/work/your-project-slug` automatically — no routing code to touch.
-
-See `src/content/projects/nimbus-expense-tracker.mdx` for a full example.
-
 ## Mixpanel
 
 Set `PUBLIC_MIXPANEL_TOKEN` to the **Project Token** under Mixpanel's **Project Settings**.
@@ -117,6 +78,5 @@ Analytics stays inactive in the dev server and in builds without a project token
 
 - [ ] Confirm the public `site` URL in `astro.config.mjs` if you add a custom domain.
 - [ ] Replace `public/og-default.png` with a real Open Graph image (1200×630).
-- [ ] Replace the `mailto:`/LinkedIn placeholders in `Footer.astro` and `about.astro`.
 - [ ] Add real fonts to `public/fonts/` and wire them into `src/styles/global.css` (currently
       `--font-sans` falls back to the system font stack).

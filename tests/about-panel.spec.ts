@@ -1,54 +1,55 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   await page.route('**/*', (route) =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
   );
-  await page.goto('/');
 });
 
-const openAbout = async (page: Page, keyboard = false) => {
-  const trigger = page.locator('[data-open="about-dialog"]');
-  if (keyboard) {
-    await trigger.focus();
-    await page.keyboard.press('Enter');
-  } else {
-    await trigger.click();
-  }
-  const dialog = page.locator('#about-dialog');
-  await expect(dialog).toHaveAttribute('open');
-  await expect
-    .poll(() =>
-      dialog.evaluate((el) => el.getAnimations().filter((a) => a.playState === 'running').length),
-    )
-    .toBe(0);
-  return dialog;
-};
+test('About me opens the full About page and the back link returns to the work', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const trigger = page.locator('a.about-trigger');
+  await expect(trigger).toHaveAttribute('href', '/about');
+  await expect(page.locator('#about-dialog')).toHaveCount(0);
+  await trigger.click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'About me' })).toBeVisible();
+  await expect(page).toHaveTitle(/^About ·/);
+  await page.getByRole('link', { name: 'Back to work' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
 
-test('About intro fits the panel and presents the portrait with the heading', async ({ page }) => {
-  const dialog = await openAbout(page);
+test('About intro places the portrait beside the heading on desktop and above it on small screens', async ({
+  page,
+}) => {
+  await page.goto('/about');
   await page.evaluate(() => document.fonts.ready);
-  const title = (await dialog.locator('#about-title').boundingBox())!;
-  const photo = (await dialog.locator('.about-photo').boundingBox())!;
-  const scroll = (await dialog.locator('.about-scroll').boundingBox())!;
-  expect(photo.y).toBeGreaterThanOrEqual(scroll.y);
-  expect(photo.y + photo.height).toBeLessThanOrEqual(scroll.y + scroll.height);
-  expect(title.x + title.width).toBeLessThanOrEqual(photo.x);
-  if (page.viewportSize()!.width <= 900) {
-    expect(Math.abs(title.y + title.height / 2 - photo.y - photo.height / 2)).toBeLessThan(1);
-    const lead = (await dialog.locator('.about-bio p').first().boundingBox())!;
-    expect(lead.y).toBeGreaterThan(photo.y + photo.height);
+  const title = page.locator('#about-title');
+  const photo = page.locator('.about-photo');
+  if (page.viewportSize()!.width > 900) {
+    const titleBox = (await title.boundingBox())!;
+    const photoBox = (await photo.boundingBox())!;
+    expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(photoBox.x);
   } else {
-    expect(title.y).toBeCloseTo(photo.y, 0);
+    const titleBox = (await title.boundingBox())!;
+    const photoBox = (await photo.boundingBox())!;
+    expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y);
   }
-  for (const width of [320, 768]) {
+  for (const width of [320, 390, 768, 1024]) {
     await page.setViewportSize({ width, height: 844 });
-    expect(
-      await dialog.locator('.about-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth),
-    ).toBe(true);
-    for (const row of await dialog.locator('.about-experience').all()) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    for (const row of await page.locator('.about-experience').all()) {
       expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    if (width <= 900) {
+      const titleBox = (await title.boundingBox())!;
+      const photoBox = (await photo.boundingBox())!;
+      expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y);
     }
   }
 });
@@ -56,8 +57,8 @@ test('About intro fits the panel and presents the portrait with the heading', as
 test('experience text stays aligned on hover and keyboard focus without colliding with link icons', async ({
   page,
 }) => {
-  const dialog = await openAbout(page);
-  const row = dialog.locator('.about-experience').first();
+  await page.goto('/about');
+  const row = page.locator('.about-experience').first();
   await row.scrollIntoViewIfNeeded();
   const position = row.locator('.about-experience-position');
   const before = (await position.boundingBox())!;
@@ -76,102 +77,47 @@ test('experience text stays aligned on hover and keyboard focus without collidin
   const text = (await position.boundingBox())!;
   const icon = (await arrow.boundingBox())!;
   expect(text.x + text.width).toBeLessThanOrEqual(icon.x);
-  const roles = await dialog.locator('.about-experience-role').allTextContents();
+  const roles = await page.locator('.about-experience-role').allTextContents();
   expect(roles).toEqual(['Product Designer', 'Web Designer', 'Web Designer', 'Product Designer']);
 });
 
-test('pointer dismissal interrupts entry and clears animation state before reopening', async ({
-  page,
-}) => {
-  const phases = await page.evaluate(async () => {
-    document
-      .querySelector('[data-open="about-dialog"]')!
-      .dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
-    const dialog = document.querySelector<HTMLDialogElement>('#about-dialog')!;
-    const entry = dialog.getAnimations().map((a) => a.effect!.getTiming().duration);
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    const before = Number(getComputedStyle(dialog).opacity);
-    dialog
-      .querySelector('[data-close]')!
-      .dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
-    return {
-      entry,
-      exit: dialog.getAnimations().map((a) => a.effect!.getTiming().duration),
-      before,
-      after: Number(getComputedStyle(dialog).opacity),
-      closing: dialog.hasAttribute('data-closing'),
-    };
-  });
-  expect(phases.entry).toContain(250);
-  expect(phases.exit).toContain(200);
-  expect(phases.closing).toBe(true);
-  expect(Math.abs(phases.before - phases.after)).toBeLessThan(0.15);
-  const dialog = page.locator('#about-dialog');
-  await expect(dialog).not.toHaveAttribute('open');
-  await expect
-    .poll(() =>
-      dialog.evaluate((el) => ({ opacity: el.style.opacity, transform: el.style.transform })),
-    )
-    .toEqual({ opacity: '', transform: '' });
-  await openAbout(page, true);
-  await expect(dialog).toHaveAttribute('data-instant', '');
-  await expect(dialog).toHaveCSS('opacity', '1');
-  await page.keyboard.press('Escape');
-  await expect(dialog).not.toHaveAttribute('open');
-  await expect(page.locator('[data-open="about-dialog"]')).toBeFocused();
-});
-
-test('keyboard focus stays inside About and returns to its trigger on Escape', async ({ page }) => {
-  const dialog = await openAbout(page, true);
-  const close = dialog.locator('[data-close]');
-  await expect(close).toBeFocused();
-  await expect(close).toHaveAttribute('aria-keyshortcuts', 'Escape');
+test('keyboard users reach the back link first and can return home', async ({ page }) => {
+  await page.goto('/about');
   await page.keyboard.press('Tab');
-  const scroll = dialog.getByRole('region', { name: 'About details' });
-  await expect(scroll).toBeFocused();
-  await page.keyboard.press('PageDown');
-  await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  await page.keyboard.press('Shift+Tab');
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await expect(dialog.locator('.about-experience').last()).toBeFocused();
+  const back = page.getByRole('link', { name: 'Back to work' });
+  await expect(back).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(dialog).not.toHaveAttribute('open');
-  await expect(page.locator('html')).not.toHaveClass(/dialog-open/);
-  await expect(page.locator('[data-open="about-dialog"]')).toBeFocused();
+  await expect(page.locator('.about-experience').first()).toBeFocused();
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/$/);
 });
 
-test('selecting text toward the backdrop does not dismiss About but a backdrop click does', async ({
-  page,
-}) => {
-  const dialog = await openAbout(page, true);
-  const paragraph = dialog.locator('.about-bio p').first();
-  expect(await paragraph.evaluate((el) => getComputedStyle(el).userSelect)).not.toBe('none');
-  const text = (await paragraph.boundingBox())!;
-  await page.mouse.move(text.x + 20, text.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(5, text.y + 10, { steps: 6 });
-  await page.mouse.up();
-  await expect(dialog).toHaveAttribute('open');
-  await page.mouse.click(5, text.y + 10);
-  await expect(dialog).not.toHaveAttribute('open');
-  await expect(page.locator('[data-open="about-dialog"]')).toBeFocused();
+test('About text stays selectable while the back link does not', async ({ page }) => {
+  await page.goto('/about');
+  expect(
+    await page
+      .locator('.about-bio p')
+      .first()
+      .evaluate((el) => getComputedStyle(el).userSelect),
+  ).not.toBe('none');
+  await expect(page.locator('.about-back')).toHaveCSS('user-select', 'none');
 });
 
-test('enabling reduced motion during About entry removes movement and leaves it usable', async ({
-  page,
-}) => {
-  await page
-    .locator('[data-open="about-dialog"]')
-    .evaluate((el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const dialog = page.locator('#about-dialog');
-  await expect(dialog).toHaveAttribute('data-instant', '');
-  await expect(dialog).toHaveCSS('transform', 'none');
-  await expect(dialog).toHaveCSS('opacity', '1');
-  await dialog.locator('[data-close]').click();
-  await expect(dialog).not.toHaveAttribute('open');
-  await expect(page.locator('html')).not.toHaveClass(/dialog-open/);
+test('Back returns to the home page where the visitor left it', async ({ page }) => {
+  await page.goto('/#visual-craft');
+  await page.locator('a.about-trigger').scrollIntoViewIfNeeded();
+  const scroll = await page.evaluate(() => scrollY);
+  await page.locator('a.about-trigger').click();
+  await expect(page).toHaveURL(/\/about$/);
+  await page.getByRole('link', { name: 'Back to work' }).click();
+  await expect(page).toHaveURL(/\/#visual-craft$/);
+  await expect(page.locator('[data-view="visual-craft"]')).toHaveAttribute('aria-current', 'true');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll);
+});
+
+test('Back opens the home page when About was opened directly', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('link', { name: 'Back to work' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });

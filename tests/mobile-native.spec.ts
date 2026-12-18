@@ -8,16 +8,30 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.goto('/');
 });
 
+// Moves at finger speed (one step per 60 Hz frame) and rests before lifting. A burst of
+// timestamp-identical moves reads as an extreme fling, and Chrome then spends the next
+// tap stopping that fling instead of clicking, which a real swipe does not do.
 const touchDrag = async (page: Page, x: number, y: number, dx: number, dy = 0) => {
   const session = await page.context().newCDPSession(page);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let step = 1; step <= 4; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: x + (dx * step) / 4, y: y + (dy * step) / 4 }],
+  const frame = 1000 / 60;
+  const start = Date.now() / 1000;
+  const touch = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd',
+    ms: number,
+    point?: { x: number; y: number },
+  ) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: point ? [point] : [],
+      timestamp: start + ms / 1000,
     });
+  await touch('touchStart', 0, { x, y });
+  for (let step = 1; step <= 4; step++) {
+    await touch('touchMove', step * frame, { x: x + (dx * step) / 4, y: y + (dy * step) / 4 });
   }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const end = { x: x + dx, y: y + dy };
+  await touch('touchMove', 12 * frame, end);
+  await touch('touchEnd', 13 * frame);
   await session.detach();
 };
 
@@ -36,7 +50,7 @@ test('mobile metadata keeps zoom available and browser chrome matches the dark p
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 16, 16)');
   }
   await expect(page.locator('html')).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('button.about-trigger')).toHaveCSS('user-select', 'none');
+  await expect(page.locator('a.about-trigger')).toHaveCSS('user-select', 'none');
   expect(
     await page.locator('.profile-bio').evaluate((el) => getComputedStyle(el).userSelect),
   ).not.toBe('none');
@@ -46,13 +60,15 @@ test('touch controls have comfortable targets and immediate press feedback witho
   page,
 }) => {
   for (const element of await page
-    .locator('.profile-actions button, .gallery-nav a, .profile-links a')
+    .locator(
+      '.profile-actions button, .profile-actions .about-trigger, .gallery-nav a, .profile-links a',
+    )
     .all()) {
     const box = (await element.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
-  const about = page.locator('button.about-trigger');
+  const about = page.locator('a.about-trigger');
   const background = await about.evaluate((el) => getComputedStyle(el).backgroundColor);
   await about.hover();
   await expect(about).toHaveCSS('background-color', background);
@@ -61,12 +77,14 @@ test('touch controls have comfortable targets and immediate press feedback witho
   await page.mouse.down();
   await expect(about).toHaveCSS('opacity', '0.7');
   await page.mouse.up();
-  await expect(page.locator('#about-dialog')).toHaveAttribute('open');
-  await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
-  await page.locator('#about-dialog [data-close]').tap();
-  await expect(page.locator('#about-dialog')).not.toHaveAttribute('open');
-  await expect(about).toHaveCSS('background-color', background);
-  await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'auto');
+  await expect(page).toHaveURL(/\/about$/);
+  const back = page.locator('.about-back');
+  const backBox = (await back.boundingBox())!;
+  expect(backBox.width).toBeGreaterThanOrEqual(44);
+  expect(backBox.height).toBeGreaterThanOrEqual(44);
+  await back.tap();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('a.about-trigger')).toHaveCSS('background-color', background);
 });
 
 test('safe-area layouts keep close buttons and carousel controls reachable in both orientations', async ({
@@ -85,14 +103,6 @@ test('safe-area layouts keep close buttons and carousel controls reachable in bo
         document.documentElement.style.setProperty(`--safe-area-${edge}`, `${insets[edge]}px`);
       }
     }, viewport);
-    await page.locator('[data-open="about-dialog"]').tap();
-    const about = page.locator('#about-dialog');
-    const aboutClose = (await about.locator('[data-close]').boundingBox())!;
-    expect(aboutClose.y).toBeGreaterThanOrEqual(viewport.top);
-    expect(aboutClose.x).toBeGreaterThanOrEqual(viewport.left);
-    expect(aboutClose.x + aboutClose.width).toBeLessThanOrEqual(viewport.width - viewport.right);
-    expect(aboutClose.y + aboutClose.height).toBeLessThanOrEqual(viewport.height - viewport.bottom);
-    await about.locator('[data-close]').tap();
     await page.locator('[data-view="visual-craft"]').tap();
     await page.locator('[data-project="abstract-forms"]').tap();
     const dialog = page.locator('#project-abstract-forms');
@@ -160,35 +170,44 @@ test('native thumbnail scrolling and custom card swipes preserve zoom and backgr
   await expect(page.locator('html')).not.toHaveClass(/dialog-open/);
 });
 
-test('small and landscape pages fit without squeezing header links', async ({ page }) => {
-  test.setTimeout(60000);
+test('small and landscape pages fit without horizontal scrolling', async ({ page }) => {
   for (const viewport of [
     { width: 320, height: 568 },
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const route of ['/', '/about', '/playground', '/work/nimbus-expense-tracker']) {
+    for (const route of ['/', '/about']) {
       await page.goto(route);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      for (const link of await page.locator('header nav a').all()) {
-        const box = (await link.boundingBox())!;
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-      }
     }
   }
 });
 
-test('touch input does not leave the magnetic demo displaced', async ({ page }) => {
-  await page.goto('/playground');
-  const button = page.getByRole('button', { name: 'Hover me', exact: true });
-  await button.scrollIntoViewIfNeeded();
-  await page.locator('astro-island[component-url*="MagneticButton"]:not([ssr])').waitFor();
-  const box = (await button.boundingBox())!;
-  await touchDrag(page, box.x + box.width / 2, box.y + box.height / 2, 4);
-  await expect
-    .poll(() => button.evaluate((el) => getComputedStyle(el).transform))
-    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+test('About page keeps its back link and content inside the safe area in both orientations', async ({
+  page,
+}) => {
+  await page.goto('/about');
+  for (const viewport of [
+    { width: 390, height: 844, top: 47, right: 0, bottom: 34, left: 0 },
+    { width: 844, height: 390, top: 0, right: 44, bottom: 21, left: 44 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.evaluate((insets) => {
+      for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+        document.documentElement.style.setProperty(`--safe-area-${edge}`, `${insets[edge]}px`);
+      }
+      scrollTo(0, 0);
+    }, viewport);
+    const back = (await page.locator('.about-back').boundingBox())!;
+    expect(back.y).toBeGreaterThanOrEqual(viewport.top);
+    expect(back.x).toBeGreaterThanOrEqual(viewport.left);
+    const title = (await page.locator('#about-title').boundingBox())!;
+    expect(title.x).toBeGreaterThanOrEqual(viewport.left);
+    expect(title.x + title.width).toBeLessThanOrEqual(viewport.width - viewport.right);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
 });

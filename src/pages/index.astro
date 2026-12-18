@@ -50,7 +50,6 @@ import kamigotchiZones from '@/assets/kamigotchi/05-new-zones.png';
 import kamigotchiZoneVariants from '@/assets/kamigotchi/06-zone-variants.png';
 import kamigotchiStickers from '@/assets/kamigotchi/07-stickers.png';
 import { DialogCardDeckCarousel } from '@/components/ui/card-deck-carousel';
-import AboutDialog from '@/components/portfolio/AboutDialog.astro';
 import ProjectGallery from '@/components/portfolio/ProjectGallery.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import '@phosphor-icons/web/bold';
@@ -526,14 +525,14 @@ const decks = await Promise.all(
           how things look, but even more about how they work and how easily people can use them.
         </p>
         <div class="profile-actions">
-          <button type="button" class="about-trigger" data-open="about-dialog">
+          <a class="about-trigger" href="/about" data-astro-prefetch="viewport">
             About me
             {profilePhoto && (
               <span class="about-portrait" aria-hidden="true">
                 <Image src={profilePhoto} alt="" width={224} height={224} fit="cover" />
               </span>
             )}
-          </button>
+          </a>
           <button
             type="button"
             class="contact-button"
@@ -795,13 +794,12 @@ const decks = await Promise.all(
       </div>
     </dialog>
   ))}
-  <AboutDialog portrait={profilePhoto} />
 </BaseLayout>
 <script>
   import { trackPortfolioEvent } from '@/analytics/mixpanel';
   import { animate } from 'motion/mini';
 
-  const previewButtons = document.querySelectorAll<HTMLButtonElement>(
+  const previewButtons = document.querySelectorAll<HTMLElement>(
     '.about-trigger:has(.about-portrait), .contact-button',
   );
   previewButtons.forEach((button) => {
@@ -881,9 +879,7 @@ const decks = await Promise.all(
   const panelAnimations = new WeakMap<HTMLElement, ReturnType<typeof animate>>();
   const offscreenPanel = 'translateX(var(--panel-slide-distance))';
   const getAnimatedPanel = (dialog: HTMLDialogElement) =>
-    dialog.classList.contains('about-dialog')
-      ? dialog
-      : dialog.querySelector<HTMLElement>('.visual-project-panel');
+    dialog.querySelector<HTMLElement>('.visual-project-panel');
 
   const loadProjectWebsite = (dialog: HTMLDialogElement) => {
     if (!dialog.open || dialog.hasAttribute('data-closing')) return;
@@ -910,19 +906,13 @@ const decks = await Promise.all(
 
     const panel = getAnimatedPanel(dialog);
     if (!panel || instant || reducedMotion.matches) return;
-    const about = panel === dialog;
 
     panelAnimations.set(
       panel,
       animate(
         panel,
-        about
-          ? { opacity: [0, 1], transform: ['translateY(8px)', 'translateY(0px)'] }
-          : { transform: [offscreenPanel, 'translateX(0px)'] },
-        {
-          duration: about ? 0.25 : 0.4,
-          ease: about ? [0.23, 1, 0.32, 1] : [0.32, 0.72, 0, 1],
-        },
+        { transform: [offscreenPanel, 'translateX(0px)'] },
+        { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
       ),
     );
   };
@@ -948,22 +938,11 @@ const decks = await Promise.all(
       panel,
       animate(
         panel,
-        panel === dialog
-          ? { opacity: 0, transform: 'translateY(8px)' }
-          : { transform: offscreenPanel },
-        {
-          duration: 0.2,
-          ease: panel === dialog ? [0.23, 1, 0.32, 1] : [0.32, 0.72, 0, 1],
-          onComplete: () => dialog.close(),
-        },
+        { transform: offscreenPanel },
+        { duration: 0.2, ease: [0.32, 0.72, 0, 1], onComplete: () => dialog.close() },
       ),
     );
   };
-  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((button) => {
-    button.addEventListener('click', (event) =>
-      openDialog(button.dataset.open!, button, event.detail === 0),
-    );
-  });
   document.querySelectorAll<HTMLButtonElement>('[data-project]').forEach((button) => {
     button.addEventListener('click', (event) => {
       const project = button.dataset.project;
@@ -973,20 +952,6 @@ const decks = await Promise.all(
     });
   });
   document.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialog) => {
-    let aboutBackdropPress = false;
-    dialog.addEventListener('pointerdown', (event) => {
-      if (!dialog.classList.contains('about-dialog')) return;
-      const box = dialog.getBoundingClientRect();
-      aboutBackdropPress =
-        event.target === dialog &&
-        (event.clientX < box.left ||
-          event.clientX > box.right ||
-          event.clientY < box.top ||
-          event.clientY > box.bottom);
-    });
-    dialog.addEventListener('pointercancel', () => {
-      aboutBackdropPress = false;
-    });
     dialog
       .querySelectorAll('[data-close]')
       .forEach((button) =>
@@ -994,7 +959,7 @@ const decks = await Promise.all(
           closeDialog(dialog, (event as MouseEvent).detail === 0),
         ),
       );
-    if (dialog.matches('.visual-project-dialog, .about-dialog')) {
+    if (dialog.matches('.visual-project-dialog')) {
       dialog.addEventListener('cancel', (event) => {
         event.preventDefault();
         closeDialog(dialog, true);
@@ -1002,9 +967,6 @@ const decks = await Promise.all(
     }
     dialog.addEventListener('click', (event) => {
       if (event.target !== dialog) return;
-      // Selecting text and releasing over the backdrop must not dismiss About.
-      if (dialog.classList.contains('about-dialog') && !aboutBackdropPress) return;
-      aboutBackdropPress = false;
       const panel = dialog.querySelector('.visual-project-panel') ?? dialog;
       const box = panel.getBoundingClientRect();
       if (
@@ -1084,23 +1046,30 @@ const decks = await Promise.all(
     });
   };
 
+  const isPlainClick = (event: MouseEvent) =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey;
+
   document
-    .querySelectorAll<HTMLElement>('[data-view], .about-trigger, .profile-links a')
+    .querySelectorAll<HTMLElement>('[data-view], .profile-links a, .contact-button')
     .forEach((control) => {
       control.addEventListener('click', (event) => {
-        if (
-          event.defaultPrevented ||
-          event.button !== 0 ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey
-        )
-          return;
-
-        playClickSound();
+        if (isPlainClick(event)) playClickSound();
       });
     });
+
+  const aboutLink = document.querySelector<HTMLAnchorElement>('a.about-trigger');
+  aboutLink?.addEventListener('click', (event) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    playClickSound();
+    // Leaving the page cuts the sound off, so let the click be heard before navigating.
+    window.setTimeout(() => location.assign(aboutLink.href), 120);
+  });
 
   const summaryPixelsPerSecond = 18;
   const summaryObserver = new ResizeObserver((entries) => {

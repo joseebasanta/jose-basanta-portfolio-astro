@@ -230,15 +230,15 @@ test('other portfolio routes render without script errors or horizontal overflow
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const route of ['/about', '/playground', '/work/nimbus-expense-tracker']) {
-    const response = await page.goto(route);
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('main')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-  }
+  const response = await page.goto('/about');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('main')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
+  // The starter template's demo pages were removed.
+  for (const route of ['/playground', '/work/nimbus-expense-tracker']) {
+    expect((await page.goto(route))?.status()).toBe(404);
+  }
 });
 
 test.describe('reduced motion', () => {
@@ -270,11 +270,9 @@ test.describe('reduced motion', () => {
     });
   }
 
-  test('experience text stays stationary and the external close button works', async ({ page }) => {
-    const trigger = page.locator('[data-open="about-dialog"]');
-    await trigger.click();
-    const dialog = page.locator('#about-dialog');
-    const row = dialog.locator('.about-experience').first();
+  test('experience text stays stationary on the About page', async ({ page }) => {
+    await page.goto('/about');
+    const row = page.locator('.about-experience').first();
     await row.scrollIntoViewIfNeeded();
     const text = row.locator('.about-experience-position');
     const before = await text.boundingBox();
@@ -288,15 +286,11 @@ test.describe('reduced motion', () => {
     await expect
       .poll(() => text.evaluate((el) => getComputedStyle(el).transform))
       .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
-    const close = dialog.locator('[data-close]');
-    const panel = await dialog.boundingBox();
-    const button = await close.boundingBox();
-    expect(button!.x >= panel!.x + panel!.width || button!.y + button!.height <= panel!.y).toBe(
-      true,
-    );
-    await close.click();
-    await expect(dialog).not.toHaveAttribute('open');
-    await expect(trigger).toBeFocused();
+    await expect
+      .poll(() =>
+        row.locator('.about-experience-link-icon').evaluate((el) => getComputedStyle(el).transform),
+      )
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
   });
 });
 
