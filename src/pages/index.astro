@@ -1046,20 +1046,29 @@ const decks = await Promise.all(
     });
   };
 
-  document.querySelectorAll<HTMLElement>('[data-view], .profile-links a').forEach((control) => {
-    control.addEventListener('click', (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      )
-        return;
+  const isPlainClick = (event: MouseEvent) =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey;
 
-      playClickSound();
+  document
+    .querySelectorAll<HTMLElement>('[data-view], .profile-links a, .contact-button')
+    .forEach((control) => {
+      control.addEventListener('click', (event) => {
+        if (isPlainClick(event)) playClickSound();
+      });
     });
+
+  const aboutLink = document.querySelector<HTMLAnchorElement>('a.about-trigger');
+  aboutLink?.addEventListener('click', (event) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    playClickSound();
+    // Leaving the page cuts the sound off, so let the click be heard before navigating.
+    window.setTimeout(() => location.assign(aboutLink.href), 120);
   });
 
   const summaryPixelsPerSecond = 18;
