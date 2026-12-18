@@ -230,15 +230,15 @@ test('other portfolio routes render without script errors or horizontal overflow
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const route of ['/about', '/playground', '/work/nimbus-expense-tracker']) {
-    const response = await page.goto(route);
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('main')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-  }
+  const response = await page.goto('/about');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('main')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
+  // The starter template's demo pages were removed.
+  for (const route of ['/playground', '/work/nimbus-expense-tracker']) {
+    expect((await page.goto(route))?.status()).toBe(404);
+  }
 });
 
 test.describe('reduced motion', () => {

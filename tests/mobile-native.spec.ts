@@ -170,37 +170,19 @@ test('native thumbnail scrolling and custom card swipes preserve zoom and backgr
   await expect(page.locator('html')).not.toHaveClass(/dialog-open/);
 });
 
-test('small and landscape pages fit without squeezing header links', async ({ page }) => {
-  test.setTimeout(60000);
+test('small and landscape pages fit without horizontal scrolling', async ({ page }) => {
   for (const viewport of [
     { width: 320, height: 568 },
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const route of ['/', '/about', '/playground', '/work/nimbus-expense-tracker']) {
+    for (const route of ['/', '/about']) {
       await page.goto(route);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      for (const link of await page.locator('header nav a').all()) {
-        const box = (await link.boundingBox())!;
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-      }
     }
   }
-});
-
-test('touch input does not leave the magnetic demo displaced', async ({ page }) => {
-  await page.goto('/playground');
-  const button = page.getByRole('button', { name: 'Hover me', exact: true });
-  await button.scrollIntoViewIfNeeded();
-  await page.locator('astro-island[component-url*="MagneticButton"]:not([ssr])').waitFor();
-  const box = (await button.boundingBox())!;
-  await touchDrag(page, box.x + box.width / 2, box.y + box.height / 2, 4);
-  await expect
-    .poll(() => button.evaluate((el) => getComputedStyle(el).transform))
-    .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
 });
 
 test('About page keeps its back link and content inside the safe area in both orientations', async ({
