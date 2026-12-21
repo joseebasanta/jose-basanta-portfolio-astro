@@ -400,6 +400,12 @@ const projects: Project[] = [
     artwork: uploadedArtwork('wallet', 'Wallet'),
     imageGallery: true,
     galleryBackground: '#ffffff',
+    video: {
+      src: `${import.meta.env.BASE_URL}videos/wallet-cover.mp4`,
+      poster: `${import.meta.env.BASE_URL}videos/wallet-cover.webp`,
+      width: 1080,
+      height: 1080,
+    },
   },
 ];
 const visualProjectImageOptions = {
@@ -711,6 +717,13 @@ const decks = await Promise.all(
                   ></iframe>
                 </div>
               </section>
+            ) : p.imageGallery && p.artwork?.length ? (
+              // A project with an image carousel keeps it when opened; its video only plays on the card.
+              <ProjectGallery
+                title={p.title}
+                artwork={p.artwork}
+                background={p.galleryBackground}
+              />
             ) : p.video ? (
               <video
                 class="visual-project-artwork"
@@ -720,12 +733,6 @@ const decks = await Promise.all(
                 controls
                 playsinline
               ></video>
-            ) : p.imageGallery && p.artwork?.length ? (
-              <ProjectGallery
-                title={p.title}
-                artwork={p.artwork}
-                background={p.galleryBackground}
-              />
             ) : p.artwork?.[0] ? (
               <Image
                 {...visualProjectImageOptions}
