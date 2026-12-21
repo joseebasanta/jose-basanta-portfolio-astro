@@ -110,6 +110,8 @@ test('Back returns to the home page where the visitor left it', async ({ page })
   const scroll = await page.evaluate(() => scrollY);
   await page.locator('a.about-trigger').click();
   await expect(page).toHaveURL(/\/about$/);
+  // Click once the page's script is running; earlier, the link is a plain link to the home page.
+  await page.waitForLoadState('load');
   await page.getByRole('link', { name: 'Back to work' }).click();
   await expect(page).toHaveURL(/\/#visual-craft$/);
   await expect(page.locator('[data-view="visual-craft"]')).toHaveAttribute('aria-current', 'true');
