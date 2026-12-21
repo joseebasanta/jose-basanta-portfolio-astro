@@ -2,7 +2,7 @@
 
 Nombre provisional para el proyecto de la segunda fila de la referencia.
 
-Sube aquí las cinco imágenes de la wallet como archivos individuales (no el montaje de referencia).
+Sube aquí las imágenes de la wallet como archivos individuales (no el montaje de referencia).
 
 1. `01-cover.png`: primera imagen al abrir la ventana del proyecto. La tarjeta en Selected Work muestra el video `public/videos/wallet-cover.mp4`.
 2. `02.png`: segunda imagen.
