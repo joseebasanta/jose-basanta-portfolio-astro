@@ -50,7 +50,7 @@
 }
 
 .profile-column h1 {
-  @apply text-title-h2;
+  @apply text-title-h2 tracking-[-0.02em];
 }
 
 .profile-bio {
