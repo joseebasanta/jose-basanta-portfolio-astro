@@ -49,13 +49,13 @@
   --color-accent-secondary: var(--color-gray-300);
   --color-focus: var(--color-gray-300);
 
-  /* Scale from the design reference, using Geist. Small label and paragraph
+  /* Scale from the design reference, set in PP Mori. Small label and paragraph
      tracking stays neutral until the reference value can be read clearly. */
   --font-sans:
-    'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', ui-sans-serif, system-ui,
+    'PP Mori', 'PP Mori Fallback Arial', 'PP Mori Fallback Roboto', ui-sans-serif, system-ui,
     -apple-system, sans-serif;
   --font-display:
-    'Geist Variable', 'Geist Fallback Arial', 'Geist Fallback Roboto', ui-sans-serif, system-ui,
+    'PP Mori', 'PP Mori Fallback Arial', 'PP Mori Fallback Roboto', ui-sans-serif, system-ui,
     -apple-system, sans-serif;
 
   --text-title-h1: 3.5rem;

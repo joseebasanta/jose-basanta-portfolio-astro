@@ -1,27 +1,72 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* Local fonts resized to Geist's metrics, so text keeps its line breaks when Geist swaps
-   in. Ascent and descent come from geist-latin-wght-normal.woff2 (Capsize). size-adjust is
-   calibrated to this site's regular-weight paragraphs, where Geist runs 2.78% wider than
-   Arial; Capsize's generic average overshoots that and rewraps lines. Roboto is scaled by
-   the same correction. Liberation Sans shares Arial's metrics. */
+/* PP Mori has no Medium, so Semibold covers every weight from 500 up. The ascent and
+   descent repeat the font's own values because Windows would otherwise use larger ones. */
 @font-face {
-  font-family: 'Geist Fallback Arial';
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
-  ascent-override: 97.78%;
-  descent-override: 28.7%;
+  font-family: 'PP Mori';
+  src: url('../assets/fonts/PPMori-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 97.5%;
+  descent-override: 27.5%;
   line-gap-override: 0%;
-  size-adjust: 102.78%;
 }
 
 @font-face {
-  font-family: 'Geist Fallback Roboto';
-  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
-  ascent-override: 97.57%;
-  descent-override: 28.64%;
+  font-family: 'PP Mori';
+  src: url('../assets/fonts/PPMori-Semibold.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+  ascent-override: 97.5%;
+  descent-override: 27.5%;
   line-gap-override: 0%;
-  size-adjust: 103%;
+}
+
+/* Local fonts resized to PP Mori's metrics, so text keeps its line breaks when Mori swaps
+   in. Each size-adjust is Mori's measured width over that font on this site's own copy;
+   ascent and descent are Mori's values divided by it. Liberation Sans shares Arial's
+   metrics. */
+@font-face {
+  font-family: 'PP Mori Fallback Arial';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  font-weight: 400;
+  ascent-override: 93.3%;
+  descent-override: 26.32%;
+  line-gap-override: 0%;
+  size-adjust: 104.5%;
+}
+
+@font-face {
+  font-family: 'PP Mori Fallback Arial';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  font-weight: 500 700;
+  ascent-override: 99.18%;
+  descent-override: 27.97%;
+  line-gap-override: 0%;
+  size-adjust: 98.31%;
+}
+
+@font-face {
+  font-family: 'PP Mori Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  font-weight: 400;
+  ascent-override: 93.22%;
+  descent-override: 26.29%;
+  line-gap-override: 0%;
+  size-adjust: 104.59%;
+}
+
+@font-face {
+  font-family: 'PP Mori Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 500 700;
+  ascent-override: 93.36%;
+  descent-override: 26.33%;
+  line-gap-override: 0%;
+  size-adjust: 104.44%;
 }
 
 @layer base {
