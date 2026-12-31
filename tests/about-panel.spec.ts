@@ -38,7 +38,7 @@ test('About intro places the portrait beside the heading on desktop and above it
     const photoBox = (await photo.boundingBox())!;
     expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y);
   }
-  for (const width of [320, 390, 768, 1024]) {
+  for (const width of [320, 390, 768, 901, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -50,6 +50,15 @@ test('About intro places the portrait beside the heading on desktop and above it
       const titleBox = (await title.boundingBox())!;
       const photoBox = (await photo.boundingBox())!;
       expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y);
+    } else {
+      // The portrait stays centered on the text, and is taller than it on wide screens.
+      const titleBox = (await title.boundingBox())!;
+      const textBox = (await page.locator('.about-bio p').last().boundingBox())!;
+      const photoBox = (await photo.boundingBox())!;
+      const above = titleBox.y - photoBox.y;
+      const below = photoBox.y + photoBox.height - (textBox.y + textBox.height);
+      expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+      expect(Math.abs(above - (width >= 1160 ? 38 : 0))).toBeLessThanOrEqual(1);
     }
   }
 });

@@ -158,8 +158,8 @@ const principles = [
             <Image
               src={portrait}
               alt="Jose Basanta"
-              widths={[144, 320, 640, 960]}
-              sizes="(max-width: 900px) min(calc(100vw - 48px), 480px), 366px"
+              widths={[320, 480, 640, 800]}
+              sizes="(max-width: 900px) min(calc(100vw - 48px), 480px), 406px"
               width={640}
               height={800}
               fit="cover"
@@ -345,6 +345,7 @@ const principles = [
 <style>
   .about-page {
     --about-gutter: clamp(24px, 6vw, 56px);
+    --about-section-gap: 128px;
     width: min(100%, 1162px);
     margin-inline: auto;
     padding: 56px var(--about-gutter) 80px;
@@ -426,7 +427,7 @@ const principles = [
     overflow: hidden;
     aspect-ratio: 4 / 5;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--color-surface-strong);
   }
 
@@ -438,12 +439,7 @@ const principles = [
   }
 
   .about-section {
-    margin-top: 64px;
-  }
-
-  .about-section + .about-section {
-    padding-top: 40px;
-    border-top: 1px solid var(--color-border);
+    margin-top: var(--about-section-gap);
   }
 
   .about-section h3 {
@@ -454,7 +450,7 @@ const principles = [
   }
 
   .about-section .about-philosophy-intro {
-    margin-bottom: 32px;
+    margin-bottom: var(--about-section-gap);
     color: var(--color-foreground);
     font-size: clamp(1.125rem, 2.3vw, 1.5rem);
     font-weight: 500;
@@ -466,7 +462,7 @@ const principles = [
     margin-top: 24px;
     background: var(--color-surface-strong);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     overflow: hidden;
   }
 
@@ -570,6 +566,7 @@ const principles = [
   }
 
   .about-section .about-principles-title {
+    color: var(--color-muted-foreground);
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
@@ -625,7 +622,7 @@ const principles = [
     overflow: hidden;
     background: var(--color-surface-strong);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
   }
 
   .about-gallery-photo img {
@@ -656,6 +653,32 @@ const principles = [
     .about-bio h1 {
       text-box: trim-start cap alphabetic;
     }
+
+    /* Trim below the last line too, then crop the portrait to the text column's height so
+       the two stay centered on each other, whatever the copy or the width. */
+    .about-bio p:last-child {
+      text-box: trim-end cap alphabetic;
+    }
+
+    .about-photo {
+      position: relative;
+      align-self: stretch;
+      aspect-ratio: auto;
+    }
+
+    .about-photo img {
+      position: absolute;
+      inset: 0;
+      object-position: center 30%;
+    }
+  }
+
+  @media (min-width: 1160px) {
+    /* The text is at its shortest here, so the portrait extends 38px past it at each end,
+       about 20% taller in all. Narrower columns make the portrait tall enough already. */
+    .about-bio {
+      padding-block: 38px;
+    }
   }
 
   @media (max-width: 900px) {
@@ -677,6 +700,7 @@ const principles = [
 
   @media (max-width: 680px) {
     .about-page {
+      --about-section-gap: 96px;
       padding-top: 16px;
       padding-bottom: 56px;
     }
@@ -684,10 +708,6 @@ const principles = [
     /* On phones the back link lines up with the content's left edge. */
     .about-topbar {
       padding: 12px clamp(24px, 6vw, 56px) 0;
-    }
-
-    .about-section {
-      margin-top: 48px;
     }
 
     .about-principles {
