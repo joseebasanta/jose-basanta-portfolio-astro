@@ -657,8 +657,8 @@ const principles = [
       text-box: trim-start cap alphabetic;
     }
 
-    /* Trim below the last line too, then crop the portrait to the text's height so both
-       columns end together, whatever the copy or the width. */
+    /* Trim below the last line too, then crop the portrait to the text column's height so
+       the two stay centered on each other, whatever the copy or the width. */
     .about-bio p:last-child {
       text-box: trim-end cap alphabetic;
     }
@@ -673,6 +673,14 @@ const principles = [
       position: absolute;
       inset: 0;
       object-position: center 30%;
+    }
+  }
+
+  @media (min-width: 1160px) {
+    /* The text is at its shortest here, so the portrait extends 38px past it at each end,
+       about 20% taller in all. Narrower columns make the portrait tall enough already. */
+    .about-bio {
+      padding-block: 38px;
     }
   }
 

@@ -51,13 +51,14 @@ test('About intro places the portrait beside the heading on desktop and above it
       const photoBox = (await photo.boundingBox())!;
       expect(photoBox.y + photoBox.height).toBeLessThanOrEqual(titleBox.y);
     } else {
-      // The portrait is cropped to the text, so both columns start and end together.
-      const bioBox = (await page.locator('.about-bio').boundingBox())!;
+      // The portrait stays centered on the text, and is taller than it on wide screens.
+      const titleBox = (await title.boundingBox())!;
+      const textBox = (await page.locator('.about-bio p').last().boundingBox())!;
       const photoBox = (await photo.boundingBox())!;
-      expect(Math.abs(photoBox.y - bioBox.y)).toBeLessThanOrEqual(1);
-      expect(
-        Math.abs(photoBox.y + photoBox.height - (bioBox.y + bioBox.height)),
-      ).toBeLessThanOrEqual(1);
+      const above = titleBox.y - photoBox.y;
+      const below = photoBox.y + photoBox.height - (textBox.y + textBox.height);
+      expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+      expect(Math.abs(above - (width >= 1160 ? 38 : 0))).toBeLessThanOrEqual(1);
     }
   }
 });
