@@ -568,7 +568,7 @@ const principles = [
   }
 
   .about-section .about-principles-title {
-    color: var(--color-muted-foreground);
+    color: var(--color-foreground);
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
@@ -590,6 +590,8 @@ const principles = [
     align-content: start;
     align-items: baseline;
     gap: 12px;
+    font-size: var(--text-paragraph-lg);
+    line-height: 1.55;
   }
 
   .about-principle-number {
@@ -599,6 +601,8 @@ const principles = [
 
   .about-principle p {
     margin: 0;
+    font-size: inherit;
+    line-height: inherit;
     color: var(--color-foreground);
     text-wrap: pretty;
   }
@@ -718,6 +722,11 @@ const principles = [
     .about-principles {
       grid-template-columns: minmax(0, 1fr);
       gap: 20px;
+    }
+
+    .about-principle {
+      font-size: var(--text-paragraph-md);
+      line-height: 1.65;
     }
 
     .about-experience {
