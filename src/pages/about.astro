@@ -452,10 +452,11 @@ const principles = [
   .about-section .about-philosophy-intro {
     margin-bottom: var(--about-section-gap);
     color: var(--color-foreground);
-    font-size: clamp(1.125rem, 2.3vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: -0.005em;
+    font-size: var(--text-title-h4);
+    font-weight: var(--text-title-h4--font-weight);
+    line-height: var(--text-title-h4--line-height);
+    letter-spacing: var(--text-title-h4--letter-spacing);
+    text-wrap: balance;
   }
 
   .about-experience-list {
@@ -696,6 +697,12 @@ const principles = [
     .about-photo img {
       object-position: center 30%;
     }
+
+    .about-section .about-philosophy-intro {
+      font-size: var(--text-title-h5);
+      line-height: var(--text-title-h5--line-height);
+      letter-spacing: var(--text-title-h5--letter-spacing);
+    }
   }
 
   @media (max-width: 680px) {
@@ -747,6 +754,12 @@ const principles = [
     .about-experience-link-icon {
       grid-column: 3;
       grid-row: 1 / span 2;
+    }
+
+    .about-section .about-philosophy-intro {
+      font-size: var(--text-title-h6);
+      line-height: var(--text-title-h6--line-height);
+      letter-spacing: var(--text-title-h6--letter-spacing);
     }
   }
 
