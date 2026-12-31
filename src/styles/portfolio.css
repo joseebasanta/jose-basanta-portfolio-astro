@@ -46,7 +46,7 @@
   justify-content: space-between;
   gap: 32px;
   min-height: 100svh;
-  padding: 26px 28px 24px 0;
+  padding: 26px 16px 24px 0;
 }
 
 .profile-column h1 {
@@ -55,7 +55,8 @@
 
 .profile-bio {
   @apply text-paragraph-md;
-  max-width: 34ch;
+  /* Set to this copy: the lines end within about 8px of each other, except the last. */
+  max-width: 19.75rem;
   margin-top: 16px;
   color: var(--color-muted-foreground);
 }
