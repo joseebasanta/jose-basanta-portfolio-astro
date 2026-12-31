@@ -656,6 +656,24 @@ const principles = [
     .about-bio h1 {
       text-box: trim-start cap alphabetic;
     }
+
+    /* Trim below the last line too, then crop the portrait to the text's height so both
+       columns end together, whatever the copy or the width. */
+    .about-bio p:last-child {
+      text-box: trim-end cap alphabetic;
+    }
+
+    .about-photo {
+      position: relative;
+      align-self: stretch;
+      aspect-ratio: auto;
+    }
+
+    .about-photo img {
+      position: absolute;
+      inset: 0;
+      object-position: center 30%;
+    }
   }
 
   @media (max-width: 900px) {
