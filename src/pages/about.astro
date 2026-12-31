@@ -452,10 +452,10 @@ const principles = [
   .about-section .about-philosophy-intro {
     margin-bottom: var(--about-section-gap);
     color: var(--color-foreground);
-    font-size: clamp(1.125rem, 2.3vw, 1.5rem);
+    font-size: 1.375rem;
     font-weight: 500;
-    line-height: 1.5;
-    letter-spacing: -0.005em;
+    line-height: 2rem;
+    text-wrap: balance;
   }
 
   .about-experience-list {
@@ -747,6 +747,11 @@ const principles = [
     .about-experience-link-icon {
       grid-column: 3;
       grid-row: 1 / span 2;
+    }
+
+    .about-section .about-philosophy-intro {
+      font-size: var(--text-title-h6);
+      line-height: var(--text-title-h6--line-height);
     }
   }
 
