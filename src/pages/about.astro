@@ -452,9 +452,10 @@ const principles = [
   .about-section .about-philosophy-intro {
     margin-bottom: var(--about-section-gap);
     color: var(--color-foreground);
-    font-size: var(--text-title-h4);
+    /* A pixel under title-h4, so the text fills the column in four lines. */
+    font-size: 1.9375rem;
     font-weight: var(--text-title-h4--font-weight);
-    line-height: var(--text-title-h4--line-height);
+    line-height: 2.75rem;
     letter-spacing: var(--text-title-h4--letter-spacing);
     text-wrap: balance;
   }
