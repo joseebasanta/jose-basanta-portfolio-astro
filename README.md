@@ -45,7 +45,6 @@ src/
     ├── tokens.css   # Design tokens as CSS variables, wired into Tailwind via @theme
     └── global.css   # @import "tailwindcss", base layer, reduced-motion safety net
 public/
-├── fonts/           # Drop font files here, @font-face them in global.css
 └── og-default.png   # Placeholder Open Graph image — replace with a real one
 ```
 
@@ -78,5 +77,3 @@ Analytics stays inactive in the dev server and in builds without a project token
 
 - [ ] Confirm the public `site` URL in `astro.config.mjs` if you add a custom domain.
 - [ ] Replace `public/og-default.png` with a real Open Graph image (1200×630).
-- [ ] Add real fonts to `public/fonts/` and wire them into `src/styles/global.css` (currently
-      `--font-sans` falls back to the system font stack).
