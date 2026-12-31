@@ -132,3 +132,28 @@ test('Back opens the home page when About was opened directly', async ({ page })
   await page.getByRole('link', { name: 'Back to work' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('travel photos show their place on hover, and always where there is no mouse', async ({
+  page,
+}) => {
+  await page.goto('/about', { waitUntil: 'load' });
+  const photos = page.locator('.about-gallery-photo');
+  const captions = photos.locator('figcaption');
+  await photos.first().scrollIntoViewIfNeeded();
+  const hasMouse = await page.evaluate(
+    () => matchMedia('(hover: hover) and (pointer: fine)').matches,
+  );
+
+  if (!hasMouse) {
+    for (const caption of await captions.all()) await expect(caption).toHaveCSS('opacity', '1');
+    return;
+  }
+
+  await expect(captions.first()).toHaveCSS('opacity', '0');
+  await photos.first().hover();
+  await expect(captions.first()).toHaveCSS('opacity', '1');
+  await expect(captions.nth(1)).toHaveCSS('opacity', '0');
+  await photos.nth(1).hover();
+  await expect(captions.nth(1)).toHaveCSS('opacity', '1');
+  await expect(captions.first()).toHaveCSS('opacity', '0');
+});

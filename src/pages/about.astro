@@ -333,6 +333,45 @@ const principles = [
     finePointer.addEventListener('change', update);
   });
 
+  // The place name sits hidden on each travel photo and appears while the mouse is over it.
+  document.querySelectorAll<HTMLElement>('.about-gallery-photo').forEach((photo) => {
+    const caption = photo.querySelector<HTMLElement>('figcaption');
+    if (!caption) return;
+
+    let animation: ReturnType<typeof animate> | undefined;
+    const resting = 'translateY(4px) scale(0.95)';
+    const shown = 'translateY(0px) scale(1)';
+
+    const update = (visible: boolean) => {
+      animation?.stop();
+      const moves = !reducedMotion.matches;
+      if (!moves) caption.style.transform = 'none';
+      else if (!caption.style.transform || caption.style.transform === 'none')
+        caption.style.transform = visible ? resting : shown;
+
+      animation = animate(
+        caption,
+        {
+          opacity: visible ? 1 : 0,
+          ...(moves && { transform: visible ? shown : resting }),
+        },
+        { duration: visible ? 0.18 : 0.13, ease: [0.23, 1, 0.32, 1] },
+      );
+    };
+
+    hover(photo, () => {
+      if (!finePointer.matches) return;
+      update(true);
+      return () => update(false);
+    });
+    // Leave the caption to the stylesheet again when the primary input changes.
+    finePointer.addEventListener('change', () => {
+      animation?.cancel();
+      caption.style.opacity = '';
+      caption.style.transform = '';
+    });
+  });
+
   document.querySelectorAll<HTMLImageElement>('[data-experience-logo]').forEach((logo) => {
     const showInitial = () => {
       logo.hidden = true;
@@ -621,6 +660,7 @@ const principles = [
   }
 
   .about-gallery-photo {
+    position: relative;
     margin: 0;
     overflow: hidden;
     background: var(--color-surface-strong);
@@ -645,10 +685,28 @@ const principles = [
   }
 
   .about-gallery-photo figcaption {
-    padding: 10px 12px;
-    color: var(--color-muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 6px 14px;
+    color: var(--color-foreground);
+    background: rgb(23 23 23 / 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 20px;
+    transform-origin: 0 100%;
+    pointer-events: none;
+  }
+
+  /* With a mouse the place name waits for hover. Touch screens and pages without
+     JavaScript always show it. */
+  @media (hover: hover) and (pointer: fine) and (scripting: enabled) {
+    .about-gallery-photo figcaption {
+      opacity: 0;
+    }
   }
 
   @media (min-width: 901px) {
