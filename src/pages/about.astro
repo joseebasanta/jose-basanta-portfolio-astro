@@ -588,26 +588,23 @@ const principles = [
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
+    align-items: baseline;
     gap: 12px;
   }
 
   .about-principle-number {
     color: var(--color-muted-foreground);
-    font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
-    line-height: 1.65;
   }
 
   .about-principle p {
     margin: 0;
-    color: var(--color-muted-foreground);
+    color: var(--color-foreground);
+    text-wrap: pretty;
   }
 
   .about-principle strong {
-    display: block;
-    margin-bottom: 6px;
-    color: var(--color-foreground);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   /* Row-aligned grid: every photo shares one crop, and an odd last photo spans the full
