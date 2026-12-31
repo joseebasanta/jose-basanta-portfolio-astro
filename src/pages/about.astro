@@ -345,6 +345,7 @@ const principles = [
 <style>
   .about-page {
     --about-gutter: clamp(24px, 6vw, 56px);
+    --about-section-gap: 128px;
     width: min(100%, 1162px);
     margin-inline: auto;
     padding: 56px var(--about-gutter) 80px;
@@ -438,7 +439,7 @@ const principles = [
   }
 
   .about-section {
-    margin-top: 128px;
+    margin-top: var(--about-section-gap);
   }
 
   .about-section h3 {
@@ -449,7 +450,7 @@ const principles = [
   }
 
   .about-section .about-philosophy-intro {
-    margin-bottom: 32px;
+    margin-bottom: var(--about-section-gap);
     color: var(--color-foreground);
     font-size: clamp(1.125rem, 2.3vw, 1.5rem);
     font-weight: 500;
@@ -698,6 +699,7 @@ const principles = [
 
   @media (max-width: 680px) {
     .about-page {
+      --about-section-gap: 96px;
       padding-top: 16px;
       padding-bottom: 56px;
     }
@@ -705,10 +707,6 @@ const principles = [
     /* On phones the back link lines up with the content's left edge. */
     .about-topbar {
       padding: 12px clamp(24px, 6vw, 56px) 0;
-    }
-
-    .about-section {
-      margin-top: 96px;
     }
 
     .about-principles {
